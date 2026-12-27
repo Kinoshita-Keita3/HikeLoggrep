@@ -462,6 +462,8 @@ function startSearch(e) {
   }
 
   hits = [];
+  let totalHitsCount = 0;
+  const MAX_DISPLAY_HITS = 100;
   lineCache.clear();
   spacer.style.height = '0px';
   content.innerHTML = '';
@@ -477,11 +479,15 @@ function startSearch(e) {
   worker.onmessage = (ev) => {
     const msg = ev.data;
     if (msg.type === 'hits') {
-      for (const h of msg.hits) {
-        hits.push(h);
+      totalHitsCount += msg.hits.length;
+      if (hits.length < MAX_DISPLAY_HITS) {
+        for (const h of msg.hits) {
+          if (hits.length >= MAX_DISPLAY_HITS) break;
+          hits.push(h);
+        }
+        spacer.style.height = `${hits.length * ROW_HEIGHT}px`;
+        scheduleRender();
       }
-      spacer.style.height = `${hits.length * ROW_HEIGHT}px`;
-      scheduleRender();
     } else if (msg.type === 'progress') {
       const pct = msg.total > 0 ? Math.min(100, (msg.loaded / msg.total) * 100) : 0;
       progressBar.style.width = `${pct.toFixed(1)}%`;
@@ -495,7 +501,8 @@ function startSearch(e) {
       exportTsvBtn.disabled = hits.length === 0;
       exportJsonlBtn.disabled = hits.length === 0;
       const state = msg.aborted ? '中断' : '完了';
-      statusText.textContent = `${state}: ${hits.length.toLocaleString()} 件ヒット (${msg.elapsedMs} ms)`;
+      const capNote = totalHitsCount > MAX_DISPLAY_HITS ? ` / 先頭 ${MAX_DISPLAY_HITS} 件のみ表示` : '';
+      statusText.textContent = `${state}: ${totalHitsCount.toLocaleString()} 件ヒット${capNote} (${msg.elapsedMs} ms)`;
       scheduleRender();
     } else if (msg.type === 'error') {
       searchBtn.disabled = false;
@@ -509,7 +516,18 @@ function startSearch(e) {
 
 searchForm.addEventListener('submit', startSearch);
 abortBtn.addEventListener('click', () => {
-  if (worker) worker.postMessage({ type: 'abort' });
+  if (worker) {
+    worker.terminate();
+    worker = null;
+  }
+  searchBtn.disabled = false;
+  abortBtn.hidden = true;
+  exportLogBtn.disabled = hits.length === 0;
+  exportCsvBtn.disabled = hits.length === 0;
+  exportTsvBtn.disabled = hits.length === 0;
+  exportJsonlBtn.disabled = hits.length === 0;
+  statusText.textContent = `中断しました (表示: ${hits.length} 件)`;
+  scheduleRender();
 });
 beforeInput.addEventListener('change', () => { lineCache.clear(); scheduleRender(); });
 afterInput.addEventListener('change', () => { lineCache.clear(); scheduleRender(); });
