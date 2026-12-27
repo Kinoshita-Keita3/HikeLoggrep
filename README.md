@@ -13,9 +13,10 @@
 ## パフォーマンス実測結果
 * **100 GB ログ検索（エンジン単体）**：**18.41 秒** / **5,563.6 MB/s** / **1% ヒット率・1,792万件ヒット** / **メモリ使用量 12.2 MB 固定（増加 0 B）**
   * ※ 4 MB チャンクをメモリ上で連続投入する**エンジン単体のストリーミング計測**結果です（実ファイル読み込み時はディスク I/O 速度が上限となります）。
-* **実ファイル読み込み（[logpai/loghub](https://github.com/logpai/loghub) 実ログ / ブラウザ版 `hike-loggrep-portable.html`）**：
-  * **1.82 GB 非圧縮（`HDFS_v3 normal_trace.csv`）**：`\d{5,}`（101,536 件ヒット）**9.82 秒** / `error|warn|fail|rpc`（1 件ヒット）**17.34 秒**
-  * **1.56 GB 圧縮（`Windows.tar.gz` / 展開後 26.09 GB 相当）**：`Error`（506 件ヒット / 先頭 100 件表示）**352.57 秒（約 5 分 52 秒）**
+* **実ファイル読み込み（[logpai/loghub](https://github.com/logpai/loghub) 実ログ）**：
+  * **1.82 GB 非圧縮（`HDFS_v3 normal_trace.csv` / ブラウザ版）**：`\d{5,}`（101,536 件ヒット）**9.82 秒** / `error|warn|fail|rpc`（1 件ヒット）**17.34 秒**
+  * **1.56 GB 圧縮（`Windows.tar.gz` / ブラウザ版）**：`Error`（506 件ヒット / 先頭 100 件表示）**352.57 秒（約 5 分 52 秒）**
+  * **26.09 GB 非圧縮（`Windows.log` / Windows GUI 版 `hike-loggrep-prod.exe`）**：`Error`（506 件ヒット / 先頭 100 件表示）**122.42 秒（約 2 分 02 秒）** — ※圧縮版と比べ **約 2.9 倍高速**
 
 ## 無料版と有償版（Pro / Audit）の機能差
 
