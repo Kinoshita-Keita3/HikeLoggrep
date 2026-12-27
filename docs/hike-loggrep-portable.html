@@ -98,6 +98,7 @@ mark { background: rgba(210,153,34,0.35); color: inherit; }
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
       <input id="zipFilterInput" type="text" placeholder="正規パス指定 (例: preprocessed/.*\.csv)" style="flex:1;min-width:180px;font-size:12px;" />
       <button id="zipCheckBtn" type="button" style="font-size:12px;padding:3px 8px;">正規パスチェック</button>
+      <button id="tarScanBtn" type="button" style="font-size:12px;padding:3px 8px;" hidden>構造スキャン (時間かかります)</button>
       <span id="zipMatchInfo" style="font-size:12px;color:var(--muted);"></span>
     </div>
     <div id="zipTree" style="display:flex;flex-wrap:wrap;gap:4px;font-size:12px;max-height:68px;overflow:auto;"></div>
@@ -366,6 +367,80 @@ async function searchZipFile(instance, slot, file, zipFilter = '') {
   }
 }
 
+async function searchTarStream(instance, slot, readableStream, zipFilter) {
+  let tarRe = null;
+  try { tarRe = new RegExp(zipFilter); } catch (_) { tarRe = null; }
+  const reader = readableStream.getReader();
+  const dec = new TextDecoder('utf-8', { fatal: false });
+  let buf = new Uint8Array(0);
+  let remaining = 0;
+  let padBytes = 0;
+  let currentEntry = '';
+  let includeCurrent = false;
+  let carry = new Uint8Array(0);
+  let entryOffset = 0;
+  let streamOffset = 0;
+  const hitState = { totalHits: 0 };
+
+  while (!aborted) {
+    const { value, done } = await reader.read();
+    if (value && value.length > 0) {
+      const merged = new Uint8Array(buf.length + value.length);
+      merged.set(buf);
+      merged.set(value, buf.length);
+      buf = merged;
+    }
+    let pos = 0;
+    while (pos < buf.length && !aborted) {
+      if (remaining > 0) {
+        const take = Math.min(remaining, buf.length - pos);
+        const chunk = buf.subarray(pos, pos + take);
+        if (includeCurrent) {
+          const combined = new Uint8Array(carry.length + chunk.length);
+          combined.set(carry);
+          combined.set(chunk, carry.length);
+          const isLast = (remaining - take) === 0;
+          const res = searchBuffer(instance, slot, combined, entryOffset, isLast, currentEntry);
+          if (res.hits.length > 0) {
+            hitState.totalHits += res.hits.length;
+            self.postMessage({ type: 'hits', hits: res.hits, totalHits: hitState.totalHits });
+          }
+          carry = isLast ? new Uint8Array(0) : combined.subarray(res.consumed);
+          entryOffset += res.consumed;
+        }
+        remaining -= take;
+        pos += take;
+        streamOffset += take;
+        continue;
+      }
+      if (padBytes > 0) {
+        const take = Math.min(padBytes, buf.length - pos);
+        padBytes -= take;
+        pos += take;
+        continue;
+      }
+      if (buf.length - pos < 512) break;
+      const hdr = buf.subarray(pos, pos + 512);
+      pos += 512;
+      let allZero = true;
+      for (let i = 0; i < 512; i++) { if (hdr[i] !== 0) { allZero = false; break; } }
+      if (allZero) continue;
+      let nameEnd = 0;
+      while (nameEnd < 100 && hdr[nameEnd] !== 0) nameEnd++;
+      currentEntry = dec.decode(hdr.subarray(0, nameEnd));
+      const sizeStr = dec.decode(hdr.subarray(124, 136)).replace(/\0/g, '').trim();
+      remaining = parseInt(sizeStr, 8) || 0;
+      padBytes = (512 - (remaining % 512)) % 512;
+      includeCurrent = !currentEntry.endsWith('/') && (tarRe ? tarRe.test(currentEntry) : currentEntry.includes(zipFilter));
+      carry = new Uint8Array(0);
+      entryOffset = 0;
+    }
+    buf = buf.subarray(pos);
+    self.postMessage({ type: 'progress', loaded: streamOffset, total: 0, totalHits: hitState.totalHits });
+    if (done) break;
+  }
+}
+
 self.onmessage = async (e) => {
   const msg = e.data;
   if (msg.type === 'initWasm') {
@@ -391,9 +466,13 @@ self.onmessage = async (e) => {
       try {
         const file = msg.file;
         const lowerName = file.name.toLowerCase();
-        if (lowerName.endsWith('.gz')) {
+        if (lowerName.endsWith('.gz') || lowerName.endsWith('.tgz')) {
           const decompressed = file.stream().pipeThrough(new DecompressionStream('gzip'));
-          await searchDecompressedStream(instance, slot, decompressed, file.size);
+          if ((lowerName.endsWith('.tar.gz') || lowerName.endsWith('.tgz')) && msg.zipFilter) {
+            await searchTarStream(instance, slot, decompressed, msg.zipFilter);
+          } else {
+            await searchDecompressedStream(instance, slot, decompressed, file.size);
+          }
         } else if (lowerName.endsWith('.zip')) {
           await searchZipFile(instance, slot, file, msg.zipFilter || '');
         } else {
@@ -762,6 +841,8 @@ function applyLang() {
   if (zf) zf.placeholder = isEn ? 'Regex path (e.g. preprocessed/.*\\.csv)' : '正規パス指定 (例: preprocessed/.*\\.csv)';
   const zcb = document.getElementById('zipCheckBtn');
   if (zcb) zcb.textContent = isEn ? 'Check Path' : '正規パスチェック';
+  const tsb = document.getElementById('tarScanBtn');
+  if (tsb) tsb.textContent = isEn ? 'Scan Structure (Slow)' : '構造スキャン (時間かかります)';
   searchBtn.textContent = isEn ? 'Search' : '検索';
   abortBtn.textContent = isEn ? 'Stop' : '停止';
   if (statusText.textContent === '待機中' || statusText.textContent === 'Idle') {
@@ -883,22 +964,88 @@ function renderZipLevel() {
   }
 }
 
+async function scanTarGzStructure(file) {
+  const info = document.getElementById('zipMatchInfo');
+  const tsb = document.getElementById('tarScanBtn');
+  if (tsb) tsb.disabled = true;
+  if (info) info.textContent = isEn ? 'Scanning .tar.gz...' : 'スキャン中...';
+  zipAllEntries = [];
+  currentZipPrefix = '';
+  try {
+    const stream = file.stream().pipeThrough(new DecompressionStream('gzip'));
+    const reader = stream.getReader();
+    let buf = new Uint8Array(0);
+    let skipBytes = 0;
+    const dec = new TextDecoder('utf-8', { fatal: false });
+    while (true) {
+      const { value, done } = await reader.read();
+      if (value && value.length > 0) {
+        const merged = new Uint8Array(buf.length + value.length);
+        merged.set(buf);
+        merged.set(value, buf.length);
+        buf = merged;
+      }
+      let pos = 0;
+      while (pos < buf.length) {
+        if (skipBytes > 0) {
+          const take = Math.min(skipBytes, buf.length - pos);
+          skipBytes -= take;
+          pos += take;
+          continue;
+        }
+        if (buf.length - pos < 512) break;
+        const hdr = buf.subarray(pos, pos + 512);
+        pos += 512;
+        let allZero = true;
+        for (let i = 0; i < 512; i++) { if (hdr[i] !== 0) { allZero = false; break; } }
+        if (allZero) continue;
+        let nameEnd = 0;
+        while (nameEnd < 100 && hdr[nameEnd] !== 0) nameEnd++;
+        const name = dec.decode(hdr.subarray(0, nameEnd));
+        const sizeStr = dec.decode(hdr.subarray(124, 136)).replace(/\0/g, '').trim();
+        const size = parseInt(sizeStr, 8) || 0;
+        if (name) zipAllEntries.push(name);
+        skipBytes = Math.ceil(size / 512) * 512;
+      }
+      buf = buf.subarray(pos);
+      if (done) break;
+    }
+    if (info) info.textContent = isEn ? `Scanned: ${zipAllEntries.length} entries` : `スキャン完了: ${zipAllEntries.length} 件`;
+    renderZipLevel();
+  } catch (e) {
+    if (info) info.textContent = isEn ? 'Scan failed' : 'スキャン失敗';
+  } finally {
+    if (tsb) tsb.disabled = false;
+  }
+}
+
+const tarScanBtnEl = document.getElementById('tarScanBtn');
+if (tarScanBtnEl) tarScanBtnEl.addEventListener('click', () => { if (currentFile) scanTarGzStructure(currentFile); });
+
 async function renderZipTree(file) {
   const zipPanel = document.getElementById('zipPanel');
   const zipTree = document.getElementById('zipTree');
   const zf = document.getElementById('zipFilterInput');
   const info = document.getElementById('zipMatchInfo');
+  const tsb = document.getElementById('tarScanBtn');
   if (!zipTree || !zipPanel) return;
   zipTree.innerHTML = '';
   zipAllEntries = [];
   currentZipPrefix = '';
   activeZipRegex = null;
   if (info) info.textContent = '';
-  if (!file || !file.name.toLowerCase().endsWith('.zip')) {
+  const lower = file ? file.name.toLowerCase() : '';
+  const isZip = lower.endsWith('.zip');
+  const isTarGz = lower.endsWith('.tar.gz') || lower.endsWith('.tgz');
+  if (!file || (!isZip && !isTarGz)) {
     zipPanel.style.display = 'none';
     if (zf) zf.value = '';
+    if (tsb) tsb.hidden = true;
     return;
   }
+  zipPanel.style.display = 'flex';
+  if (tsb) tsb.hidden = !isTarGz;
+  if (isTarGz) return;
   try {
     const tailSize = Math.min(file.size, 65557);
     const tail = new Uint8Array(await file.slice(file.size - tailSize, file.size).arrayBuffer());
