@@ -84,7 +84,6 @@ mark { background: rgba(210,153,34,0.35); color: inherit; }
 
   <form id="searchForm">
     <input id="patternInput" type="text" placeholder="正規表現 (例: ERROR|WARN)" required />
-    <input id="zipFilterInput" type="text" placeholder="ZIP内パス (任意)" style="width:150px;" hidden />
     <input id="beforeInput" type="number" min="0" max="20" value="0" title="-B (前)" />
     <input id="afterInput" type="number" min="0" max="20" value="0" title="-A (後)" />
     <button id="searchBtn" type="submit" disabled>検索</button>
@@ -95,7 +94,14 @@ mark { background: rgba(210,153,34,0.35); color: inherit; }
     <div class="prog"><div id="progressBar"></div></div>
     <span id="statusText">待機中</span>
   </div>
-  <div id="zipTree" style="display:none;flex-wrap:wrap;gap:4px;font-size:12px;max-height:68px;overflow:auto;"></div>
+  <div id="zipPanel" style="display:none;flex-direction:column;gap:4px;padding:4px 0;">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <input id="zipFilterInput" type="text" placeholder="正規パス指定 (例: preprocessed/.*\.csv)" style="flex:1;min-width:180px;font-size:12px;" />
+      <button id="zipCheckBtn" type="button" style="font-size:12px;padding:3px 8px;">正規パスチェック</button>
+      <span id="zipMatchInfo" style="font-size:12px;color:var(--muted);"></span>
+    </div>
+    <div id="zipTree" style="display:flex;flex-wrap:wrap;gap:4px;font-size:12px;max-height:68px;overflow:auto;"></div>
+  </div>
 
   <main id="viewport">
     <div id="spacer"><div id="content"></div></div>
@@ -321,6 +327,10 @@ async function searchZipFile(instance, slot, file, zipFilter = '') {
   const cdView = new DataView(cdBuf.buffer);
   const decoder = new TextDecoder('utf-8', { fatal: false });
 
+  let zipRe = null;
+  if (zipFilter) {
+    try { zipRe = new RegExp(zipFilter); } catch (_) { zipRe = null; }
+  }
   let pos = 0;
   let processedCompBytes = 0;
   const hitState = { totalHits: 0 };
@@ -336,7 +346,7 @@ async function searchZipFile(instance, slot, file, zipFilter = '') {
     pos += 46 + nameLen + extraLen + commentLen;
 
     if (entryName.endsWith('/') || compSize === 0) continue;
-    if (zipFilter && !entryName.includes(zipFilter)) {
+    if (zipFilter && !(zipRe ? zipRe.test(entryName) : entryName.includes(zipFilter))) {
       processedCompBytes += compSize;
       continue;
     }
@@ -749,7 +759,9 @@ function applyLang() {
   }
   patternInput.placeholder = isEn ? 'Regex (e.g. ERROR|WARN)' : '正規表現 (例: ERROR|WARN)';
   const zf = document.getElementById('zipFilterInput');
-  if (zf) zf.placeholder = isEn ? 'ZIP path (opt)' : 'ZIP内パス (任意)';
+  if (zf) zf.placeholder = isEn ? 'Regex path (e.g. preprocessed/.*\\.csv)' : '正規パス指定 (例: preprocessed/.*\\.csv)';
+  const zcb = document.getElementById('zipCheckBtn');
+  if (zcb) zcb.textContent = isEn ? 'Check Path' : '正規パスチェック';
   searchBtn.textContent = isEn ? 'Search' : '検索';
   abortBtn.textContent = isEn ? 'Stop' : '停止';
   if (statusText.textContent === '待機中' || statusText.textContent === 'Idle') {
@@ -761,17 +773,57 @@ applyLang();
 
 let zipAllEntries = [];
 let currentZipPrefix = '';
+let activeZipRegex = null;
 
-function renderZipLevel() {
-  const zipTree = document.getElementById('zipTree');
+function updateZipCheckInfo() {
   const zf = document.getElementById('zipFilterInput');
-  if (!zipTree) return;
-  zipTree.innerHTML = '';
-  if (zipAllEntries.length === 0) {
-    zipTree.style.display = 'none';
+  const info = document.getElementById('zipMatchInfo');
+  const val = zf ? zf.value.trim() : '';
+  activeZipRegex = null;
+  if (!val) {
+    if (info) info.textContent = '';
+    renderZipLevel();
     return;
   }
-  zipTree.style.display = 'flex';
+  try {
+    activeZipRegex = new RegExp(val);
+  } catch (e) {
+    if (info) info.textContent = isEn ? 'Invalid regex' : '正規表現エラー';
+    renderZipLevel();
+    return;
+  }
+  let fileCount = 0;
+  const dirs = new Set();
+  for (const name of zipAllEntries) {
+    if (name.endsWith('/')) continue;
+    if (activeZipRegex.test(name)) {
+      fileCount++;
+      const idx = name.lastIndexOf('/');
+      if (idx > 0) dirs.add(name.slice(0, idx + 1));
+    }
+  }
+  if (info) {
+    info.textContent = isEn
+      ? `Matched: ${dirs.size} folders / ${fileCount} files`
+      : `一致: ${dirs.size} フォルダ / ${fileCount} ファイル`;
+  }
+  renderZipLevel();
+}
+
+const zipCheckBtnEl = document.getElementById('zipCheckBtn');
+if (zipCheckBtnEl) zipCheckBtnEl.addEventListener('click', updateZipCheckInfo);
+
+function renderZipLevel() {
+  const zipPanel = document.getElementById('zipPanel');
+  const zipTree = document.getElementById('zipTree');
+  const zf = document.getElementById('zipFilterInput');
+  if (!zipTree || !zipPanel) return;
+  zipTree.innerHTML = '';
+  if (zipAllEntries.length === 0) {
+    zipPanel.style.display = 'none';
+    return;
+  }
+  zipPanel.style.display = 'flex';
   const depth = currentZipPrefix.split('/').filter(Boolean).length;
 
   if (currentZipPrefix) {
@@ -805,12 +857,22 @@ function renderZipLevel() {
   }
 
   for (const [label, isDir] of items) {
+    const full = currentZipPrefix + label;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = isDir ? `📁 ${label}` : `📄 ${label}`;
-    btn.style.cssText = 'padding:2px 6px;font-size:11px;cursor:pointer;';
+    let matched = false;
+    if (activeZipRegex) {
+      if (isDir) {
+        matched = zipAllEntries.some((n) => n.startsWith(full) && !n.endsWith('/') && activeZipRegex.test(n));
+      } else {
+        matched = activeZipRegex.test(full);
+      }
+    }
+    btn.style.cssText = matched
+      ? 'padding:2px 6px;font-size:11px;cursor:pointer;background:#0ea5e9;color:#0f172a;font-weight:bold;border-radius:4px;'
+      : 'padding:2px 6px;font-size:11px;cursor:pointer;';
     btn.onclick = () => {
-      const full = currentZipPrefix + label;
       if (zf) zf.value = (zf.value === full && !isDir) ? '' : full;
       if (isDir && depth < 4) {
         currentZipPrefix = full;
@@ -822,18 +884,21 @@ function renderZipLevel() {
 }
 
 async function renderZipTree(file) {
+  const zipPanel = document.getElementById('zipPanel');
   const zipTree = document.getElementById('zipTree');
   const zf = document.getElementById('zipFilterInput');
-  if (!zipTree) return;
+  const info = document.getElementById('zipMatchInfo');
+  if (!zipTree || !zipPanel) return;
   zipTree.innerHTML = '';
   zipAllEntries = [];
   currentZipPrefix = '';
+  activeZipRegex = null;
+  if (info) info.textContent = '';
   if (!file || !file.name.toLowerCase().endsWith('.zip')) {
-    zipTree.style.display = 'none';
-    if (zf) { zf.hidden = true; zf.value = ''; }
+    zipPanel.style.display = 'none';
+    if (zf) zf.value = '';
     return;
   }
-  if (zf) zf.hidden = false;
   try {
     const tailSize = Math.min(file.size, 65557);
     const tail = new Uint8Array(await file.slice(file.size - tailSize, file.size).arrayBuffer());
