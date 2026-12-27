@@ -275,6 +275,12 @@ async function searchDecompressedStream(instance, slot, readableStream, totalCom
       }
       carry = combined.slice(consumed);
       streamOffset += consumed;
+      self.postMessage({
+        type: 'progress',
+        loaded: streamOffset,
+        total: 0,
+        totalHits
+      });
     } else {
       carry = combined;
     }
@@ -489,9 +495,14 @@ function startSearch(e) {
         scheduleRender();
       }
     } else if (msg.type === 'progress') {
-      const pct = msg.total > 0 ? Math.min(100, (msg.loaded / msg.total) * 100) : 0;
-      progressBar.style.width = `${pct.toFixed(1)}%`;
-      statusText.textContent = `検索中... ${pct.toFixed(1)}% (${msg.totalHits.toLocaleString()} 件ヒット)`;
+      if (msg.total > 0) {
+        const pct = Math.min(100, (msg.loaded / msg.total) * 100);
+        progressBar.style.width = `${pct.toFixed(1)}%`;
+        statusText.textContent = `検索中... ${pct.toFixed(1)}% (${msg.totalHits.toLocaleString()} 件ヒット)`;
+      } else {
+        const mb = (msg.loaded / (1024 * 1024)).toFixed(1);
+        statusText.textContent = `解凍検索中... ${mb} MB 処理済み (${msg.totalHits.toLocaleString()} 件ヒット)`;
+      }
     } else if (msg.type === 'done') {
       progressBar.style.width = '100%';
       searchBtn.disabled = false;
