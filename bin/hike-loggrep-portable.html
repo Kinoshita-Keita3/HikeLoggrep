@@ -65,6 +65,7 @@ mark { background: rgba(210,153,34,0.35); color: inherit; }
   <header>
     <strong>hike-loggrep</strong>
     <div>
+      <button id="langBtn" type="button">EN</button>
       <button id="themeBtn" type="button">Light</button>
       <button id="exportLogBtn" disabled>.log</button>
       <button id="exportCsvBtn" disabled>.csv</button>
@@ -716,6 +717,24 @@ exportTsvBtn.addEventListener('click', () => exportResults('tsv'));
 exportJsonlBtn.addEventListener('click', () => exportResults('jsonl'));
 
 const themeBtn = document.getElementById('themeBtn');
+const langBtn = document.getElementById('langBtn');
+let isEn = !(navigator.language || '').toLowerCase().startsWith('ja');
+
+function applyLang() {
+  document.documentElement.lang = isEn ? 'en' : 'ja';
+  langBtn.textContent = isEn ? 'JP' : 'EN';
+  if (!currentFile) {
+    fileInfo.textContent = isEn ? 'Drop a log file here, or click to select' : 'ログファイルをドロップ、またはクリックして選択';
+  }
+  patternInput.placeholder = isEn ? 'Regex (e.g. ERROR|WARN)' : '正規表現 (例: ERROR|WARN)';
+  searchBtn.textContent = isEn ? 'Search' : '検索';
+  abortBtn.textContent = isEn ? 'Stop' : '停止';
+  if (statusText.textContent === '待機中' || statusText.textContent === 'Idle') {
+    statusText.textContent = isEn ? 'Idle' : '待機中';
+  }
+}
+langBtn.addEventListener('click', () => { isEn = !isEn; applyLang(); });
+applyLang();
 if (themeBtn) {
   themeBtn.addEventListener('click', () => {
     const isLight = document.body.classList.toggle('light');
