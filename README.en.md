@@ -78,8 +78,8 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 * Please submit bug reports or feature requests via GitHub Issues (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
 
 ## Limitations & FAQ
-* **Q. Why are displayed search results capped at the first 100 hits?**
-  * A. To prevent browser memory exhaustion (tab crashes) when tens of thousands or millions of lines match in multi-GB logs. The total hit count is still tracked accurately. If you need to extract all matches, narrow down the regex or use CLI tools such as `ripgrep` / `GNU grep`.
+* **Q. Why are displayed search results capped at the first 100 hits? (Is export also capped?)**
+  * A. To prevent browser memory exhaustion (tab crashes) when tens of thousands or millions of lines match in multi-GB logs. The total hit count is tracked accurately, while **both display and export (`.log` / `.csv` / `.tsv` / `.jsonl`) are capped at the first 100 hits** (full-hit export is not supported). If you need to extract all matches, narrow down the regex or use CLI tools such as `ripgrep` / `GNU grep`.
 * **Q. Can I use this in internal air-gapped environments or client sites?**
   * A. You may use it for **internal business operations and incident investigation within your own organization**. However, client deliverables, paid support services, and redistribution to third parties are prohibited without written permission or the Paid Edition.
 * **Q. What happens with unsupported encodings (e.g., UTF-16 / EUC-JP)?**
