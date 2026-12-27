@@ -251,7 +251,7 @@ async function searchPlainFile(instance, slot, file) {
   }
 }
 
-async function searchDecompressedStream(instance, slot, readableStream, totalCompressedSize, entryName = null, hitState = { totalHits: 0 }) {
+async function searchDecompressedStream(instance, slot, readableStream, totalCompressedSize, entryName = null, hitState = { totalHits: 0 }, getCompRead = null) {
   const reader = readableStream.getReader();
   let carry = new Uint8Array(0);
   let streamOffset = 0;
@@ -289,8 +289,8 @@ async function searchDecompressedStream(instance, slot, readableStream, totalCom
       streamOffset += consumed;
       self.postMessage({
         type: 'progress',
-        loaded: streamOffset,
-        total: 0,
+        loaded: getCompRead ? getCompRead() : streamOffset,
+        total: getCompRead ? totalCompressedSize : 0,
         totalHits: hitState.totalHits
       });
     } else {
@@ -367,7 +367,7 @@ async function searchZipFile(instance, slot, file, zipFilter = '') {
   }
 }
 
-async function searchTarStream(instance, slot, readableStream, zipFilter) {
+async function searchTarStream(instance, slot, readableStream, zipFilter, getCompRead = null, totalCompSize = 0) {
   let tarRe = null;
   try { tarRe = new RegExp(zipFilter); } catch (_) { tarRe = null; }
   const reader = readableStream.getReader();
@@ -443,7 +443,12 @@ async function searchTarStream(instance, slot, readableStream, zipFilter) {
       entryOffset = 0;
     }
     buf = buf.subarray(pos);
-    self.postMessage({ type: 'progress', loaded: streamOffset, total: 0, totalHits: hitState.totalHits });
+    self.postMessage({
+      type: 'progress',
+      loaded: getCompRead ? getCompRead() : streamOffset,
+      total: getCompRead ? totalCompSize : 0,
+      totalHits: hitState.totalHits
+    });
     if (done) break;
   }
 }
@@ -474,11 +479,18 @@ self.onmessage = async (e) => {
         const file = msg.file;
         const lowerName = file.name.toLowerCase();
         if (lowerName.endsWith('.gz') || lowerName.endsWith('.tgz')) {
-          const decompressed = file.stream().pipeThrough(new DecompressionStream('gzip'));
+          let compRead = 0;
+          const counter = new TransformStream({
+            transform(chunk, controller) {
+              compRead += chunk.byteLength;
+              controller.enqueue(chunk);
+            }
+          });
+          const decompressed = file.stream().pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'));
           if ((lowerName.endsWith('.tar.gz') || lowerName.endsWith('.tgz')) && msg.zipFilter) {
-            await searchTarStream(instance, slot, decompressed, msg.zipFilter);
+            await searchTarStream(instance, slot, decompressed, msg.zipFilter, () => compRead, file.size);
           } else {
-            await searchDecompressedStream(instance, slot, decompressed, file.size);
+            await searchDecompressedStream(instance, slot, decompressed, file.size, null, { totalHits: 0 }, () => compRead);
           }
         } else if (lowerName.endsWith('.zip')) {
           await searchZipFile(instance, slot, file, msg.zipFilter || '');
