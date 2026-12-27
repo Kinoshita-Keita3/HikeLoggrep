@@ -1055,8 +1055,8 @@ async function scanTarGzStructure(file) {
       buf = buf.subarray(pos);
       if (tsb) {
         const mb = (scannedBytes / (1024 * 1024)).toFixed(0);
-        const pct = Math.min(95, (zipAllEntries.length % 100));
-        tsb.style.background = `linear-gradient(90deg, #0ea5e9 ${pct}%, #dc2626 ${pct}%)`;
+        const pct = Math.min(95, Math.round((scannedBytes / Math.max(file.size * 5, 1)) * 100));
+        tsb.style.background = `linear-gradient(90deg, #eab308 ${pct}%, #dc2626 ${pct}%)`;
         tsb.textContent = isEn ? `Scanning ${mb}MB (Stop)` : `スキャン中 ${mb}MB (中断)`;
       }
       if (done) break;
@@ -1072,11 +1072,17 @@ async function scanTarGzStructure(file) {
   } catch (e) {
     if (info) info.textContent = isEn ? 'Scan failed' : 'スキャン失敗';
   } finally {
+    const wasAborted = tarScanAborted;
     tarScanRunning = false;
     tarScanAborted = false;
     if (tsb) {
-      tsb.style.background = '';
-      tsb.style.color = '';
+      if (!wasAborted && zipAllEntries.length > 0) {
+        tsb.style.background = '#0ea5e9';
+        tsb.style.color = '#0f172a';
+      } else {
+        tsb.style.background = '';
+        tsb.style.color = '';
+      }
       tsb.textContent = isEn ? 'Scan Structure (Slow)' : '構造スキャン (時間かかります)';
     }
   }
