@@ -95,6 +95,7 @@ mark { background: rgba(210,153,34,0.35); color: inherit; }
     <div class="prog"><div id="progressBar"></div></div>
     <span id="statusText">待機中</span>
   </div>
+  <div id="zipTree" style="display:none;flex-wrap:wrap;gap:4px;font-size:12px;max-height:68px;overflow:auto;"></div>
 
   <main id="viewport">
     <div id="spacer"><div id="content"></div></div>
@@ -321,6 +322,7 @@ async function searchZipFile(instance, slot, file, zipFilter = '') {
   const decoder = new TextDecoder('utf-8', { fatal: false });
 
   let pos = 0;
+  let processedCompBytes = 0;
   const hitState = { totalHits: 0 };
   for (let i = 0; i < totalEntries && pos + 46 <= cdBuf.length && !aborted; i++) {
     if (cdView.getUint32(pos, true) !== 0x02014b50) break;
@@ -334,7 +336,10 @@ async function searchZipFile(instance, slot, file, zipFilter = '') {
     pos += 46 + nameLen + extraLen + commentLen;
 
     if (entryName.endsWith('/') || compSize === 0) continue;
-    if (zipFilter && !entryName.includes(zipFilter)) continue;
+    if (zipFilter && !entryName.includes(zipFilter)) {
+      processedCompBytes += compSize;
+      continue;
+    }
 
     const lfh = new Uint8Array(await file.slice(lfhOffset, lfhOffset + 30).arrayBuffer());
     const lv = new DataView(lfh.buffer);
@@ -346,6 +351,8 @@ async function searchZipFile(instance, slot, file, zipFilter = '') {
     } else if (method === 8) {
       await searchDecompressedStream(instance, slot, entryStream.pipeThrough(new DecompressionStream('deflate-raw')), file.size, entryName, hitState);
     }
+    processedCompBytes += compSize;
+    self.postMessage({ type: 'progress', loaded: processedCompBytes, total: file.size, totalHits: hitState.totalHits });
   }
 }
 
@@ -750,6 +757,63 @@ function applyLang() {
 }
 langBtn.addEventListener('click', () => { isEn = !isEn; applyLang(); });
 applyLang();
+
+async function renderZipTree(file) {
+  const zipTree = document.getElementById('zipTree');
+  const zf = document.getElementById('zipFilterInput');
+  if (!zipTree) return;
+  zipTree.innerHTML = '';
+  if (!file || !file.name.toLowerCase().endsWith('.zip')) {
+    zipTree.style.display = 'none';
+    return;
+  }
+  try {
+    const tailSize = Math.min(file.size, 65557);
+    const tail = new Uint8Array(await file.slice(file.size - tailSize, file.size).arrayBuffer());
+    const tv = new DataView(tail.buffer);
+    let eocdPos = -1;
+    for (let i = tail.length - 22; i >= 0; i--) {
+      if (tv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+    }
+    if (eocdPos < 0) return;
+    const totalEntries = tv.getUint16(eocdPos + 10, true);
+    const cdSize = tv.getUint32(eocdPos + 12, true);
+    const cdOffset = tv.getUint32(eocdPos + 16, true);
+    const cdBuf = new Uint8Array(await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer());
+    const cdView = new DataView(cdBuf.buffer);
+    const decoder = new TextDecoder('utf-8', { fatal: false });
+    const paths = new Set();
+    let pos = 0;
+    for (let i = 0; i < totalEntries && pos + 46 <= cdBuf.length; i++) {
+      if (cdView.getUint32(pos, true) !== 0x02014b50) break;
+      const nameLen = cdView.getUint16(pos + 28, true);
+      const extraLen = cdView.getUint16(pos + 30, true);
+      const commentLen = cdView.getUint16(pos + 32, true);
+      const name = decoder.decode(cdBuf.subarray(pos + 46, pos + 46 + nameLen));
+      pos += 46 + nameLen + extraLen + commentLen;
+      const parts = name.split('/').filter(Boolean);
+      if (parts.length >= 1) paths.add(parts[0] + (name.includes('/') ? '/' : ''));
+      if (parts.length >= 2) paths.add(parts[0] + '/' + parts[1] + (parts.length > 2 || name.endsWith('/') ? '/' : ''));
+      if (paths.size >= 30) break;
+    }
+    if (paths.size === 0) return;
+    zipTree.style.display = 'flex';
+    for (const p of paths) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = p;
+      btn.style.cssText = 'padding:2px 6px;font-size:11px;cursor:pointer;';
+      btn.onclick = () => { if (zf) zf.value = (zf.value === p ? '' : p); };
+      zipTree.appendChild(btn);
+    }
+  } catch (_) {
+    zipTree.style.display = 'none';
+  }
+}
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files && fileInput.files[0]) renderZipTree(fileInput.files[0]);
+});
 if (themeBtn) {
   themeBtn.addEventListener('click', () => {
     const isLight = document.body.classList.toggle('light');
