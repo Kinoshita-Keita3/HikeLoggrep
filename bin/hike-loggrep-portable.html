@@ -428,8 +428,14 @@ async function searchTarStream(instance, slot, readableStream, zipFilter) {
       let nameEnd = 0;
       while (nameEnd < 100 && hdr[nameEnd] !== 0) nameEnd++;
       currentEntry = dec.decode(hdr.subarray(0, nameEnd));
-      const sizeStr = dec.decode(hdr.subarray(124, 136)).replace(/\0/g, '').trim();
-      remaining = parseInt(sizeStr, 8) || 0;
+      if ((hdr[124] & 0x80) !== 0) {
+        let n = BigInt(hdr[124] & 0x7f);
+        for (let j = 125; j < 136; j++) n = (n << 8n) | BigInt(hdr[j]);
+        remaining = Number(n);
+      } else {
+        const sizeStr = dec.decode(hdr.subarray(124, 136)).replace(/\0/g, '').trim();
+        remaining = parseInt(sizeStr, 8) || 0;
+      }
       padBytes = (512 - (remaining % 512)) % 512;
       includeCurrent = !currentEntry.endsWith('/') && (tarRe ? tarRe.test(currentEntry) : currentEntry.includes(zipFilter));
       carry = new Uint8Array(0);
@@ -1034,8 +1040,15 @@ async function scanTarGzStructure(file) {
         let nameEnd = 0;
         while (nameEnd < 100 && hdr[nameEnd] !== 0) nameEnd++;
         const name = dec.decode(hdr.subarray(0, nameEnd));
-        const sizeStr = dec.decode(hdr.subarray(124, 136)).replace(/\0/g, '').trim();
-        const size = parseInt(sizeStr, 8) || 0;
+        let size = 0;
+        if ((hdr[124] & 0x80) !== 0) {
+          let n = BigInt(hdr[124] & 0x7f);
+          for (let j = 125; j < 136; j++) n = (n << 8n) | BigInt(hdr[j]);
+          size = Number(n);
+        } else {
+          const sizeStr = dec.decode(hdr.subarray(124, 136)).replace(/\0/g, '').trim();
+          size = parseInt(sizeStr, 8) || 0;
+        }
         if (name && zipAllEntries.length < MAX_ZIP_CACHE_ENTRIES) zipAllEntries.push(name);
         skipBytes = Math.ceil(size / 512) * 512;
       }
