@@ -9,7 +9,8 @@
 * 🌐 **ブラウザで今すぐ試す（ポータブルHTML版）**: [https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html](https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html)
   * ※ リンクを右クリックして「名前を付けてリンク先を保存」（または開いた画面で `Ctrl+S`）で保存すれば、そのままオフライン環境や閉域網でも単体で動作します。
 * 📖 **紹介ページ**: [https://kinoshita-keita3.github.io/HikeLoggrep/](https://kinoshita-keita3.github.io/HikeLoggrep/)
-* ⬇️ **直接ダウンロード（v1.0.0）**:
+* ⬇️ **直接ダウンロード（v1.1.0）**:
+  * [Releases (v1.1.0)](https://github.com/Kinoshita-Keita3/HikeLoggrep/releases/tag/v1.1.0)
   * [ポータブル HTML 版 (`hike-loggrep-portable.html`)](https://github.com/Kinoshita-Keita3/HikeLoggrep/raw/main/bin/hike-loggrep-portable.html)
   * [Windows GUI 版 (`hike-loggrep-prod.exe`)](https://github.com/Kinoshita-Keita3/HikeLoggrep/raw/main/bin/hike-loggrep-prod.exe)
   * [Linux GUI 版 (`hike-loggrep-linux`)](https://github.com/Kinoshita-Keita3/HikeLoggrep/raw/main/bin/hike-loggrep-linux)
@@ -19,7 +20,7 @@
 * **対応文字コード**: **UTF-8** / **Shift_JIS**（混在・自動変換対応）
 * **対応形式**: プレーンテキスト（`.log` / `.txt` / `.csv` 等）、圧縮ログ（ブラウザ版・GUI 版共通）
   * **`.gz`（`.tar.gz` 含む）**: `DecompressionStream('gzip')` によるストリーミング解凍・検索に対応（GNU tar base-256 対応により **8 GB 超のファイルも可**、任意で構造スキャン＆パスフィルタ利用可）。
-  * **`.zip`**: 無圧縮（Stored）および Deflate 形式の複数エントリを順にストリーミング解凍・検索可能（**最大 4 GB まで** / ZIP64・パスワード付き・ネスト圧縮は非対応）。**ZIP 内パスフィルタ**（`.zip` 専用）で指定パスのみ解凍し他をスキップできます。
+  * **`.zip`**: 無圧縮（Stored）および Deflate 形式の複数エントリ（Data Descriptor 形式含む）を順にストリーミング解凍・検索可能（**最大 4 GB まで** / ZIP64・パスワード付き・ネスト圧縮は非対応）。**ZIP 内パスフィルタ**（`.zip` 専用）で指定パスのみ解凍し他をスキップできます。
   * **非対応**: `.7z` / `.rar` / `.bz2` / `.xz` / `.zst` 等（※解凍の CPU コストがかかるため、非圧縮より時間がかかります）。
 
 ## 動作要件（ブラウザ版 / GUI版共通）
@@ -33,7 +34,7 @@
 ## 使い方
 1. **ブラウザ版（`hike-loggrep-portable.html`）**: ページを開いてログファイルをドロップ（または選択）し、検索語・正規表現を入力して「検索」を押します（右クリック保存でオフライン環境での個人検証にも利用できます）。
    * **アーカイブ内の絞り込み検索（`.zip` / `.tar.gz`）**: `.zip` は選択時に最大 5 階層の折りたたみ木構造ツリーを即座に表示し、クリックまたは「正規パス指定」＋「正規パスチェック」で対象ファイルを絞り込めます。`.tar.gz` も検索完了時に自動で構造をキャッシュするため、2回目以降の絞り込み再検索が容易です。
-2. **Windows / Linux GUI版**: [Releases (v1.0.0)](https://github.com/Kinoshita-Keita3/HikeLoggrep/releases/tag/v1.0.0)（または `bin/`）から `hike-loggrep-prod.exe`（Windows）または `hike-loggrep-linux`（Linux、`chmod +x hike-loggrep-linux` 後に実行）をダウンロードして起動します。
+2. **Windows / Linux GUI版**: [Releases (v1.1.0)](https://github.com/Kinoshita-Keita3/HikeLoggrep/releases/tag/v1.1.0)（または `bin/`）から `hike-loggrep-prod.exe`（Windows）または `hike-loggrep-linux`（Linux、`chmod +x hike-loggrep-linux` 後に実行）をダウンロードして起動します。
 
 ## 使える正規表現・検索パターン例
 | 用途 | 正規表現パターン |
