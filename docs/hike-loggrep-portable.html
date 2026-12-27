@@ -425,6 +425,7 @@ async function searchTarStream(instance, slot, readableStream, zipFilter) {
       let allZero = true;
       for (let i = 0; i < 512; i++) { if (hdr[i] !== 0) { allZero = false; break; } }
       if (allZero) continue;
+      if (hdr[257] !== 0x75 || hdr[258] !== 0x73 || hdr[259] !== 0x74 || hdr[260] !== 0x61 || hdr[261] !== 0x72) continue;
       let nameEnd = 0;
       while (nameEnd < 100 && hdr[nameEnd] !== 0) nameEnd++;
       currentEntry = dec.decode(hdr.subarray(0, nameEnd));
@@ -1037,6 +1038,7 @@ async function scanTarGzStructure(file) {
         let allZero = true;
         for (let i = 0; i < 512; i++) { if (hdr[i] !== 0) { allZero = false; break; } }
         if (allZero) continue;
+        if (hdr[257] !== 0x75 || hdr[258] !== 0x73 || hdr[259] !== 0x74 || hdr[260] !== 0x61 || hdr[261] !== 0x72) continue;
         let nameEnd = 0;
         while (nameEnd < 100 && hdr[nameEnd] !== 0) nameEnd++;
         const name = dec.decode(hdr.subarray(0, nameEnd));
