@@ -46,7 +46,7 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 * **Real File Read ([logpai/loghub](https://github.com/logpai/loghub) datasets)**:
   * **1.82 GB Uncompressed (`HDFS_v3 normal_trace.csv` / Browser)**: `\d{5,}` (101,536 hits) **9.82 sec** / `error|warn|fail|rpc` (1 hit) **17.34 sec**
   * **541 MB Compressed (`HDFS_v3_TraceBench.zip` / Browser `\d{5,}`)**: Full archive **138.83 sec** (21,573,386 hits) / `preprocessed/normal_trace.csv` path filter **35.79 sec** (101,536 hits; **~3.9x faster** than full archive, **~3.6x** decompression overhead vs. 9.82 sec uncompressed)
-  * **1.56 GB Compressed (`Windows.tar.gz` / Browser)**: `Error` (506 hits / top 100 shown) **352.57 sec (~5m 52s)**
+  * **1.56 GB Compressed (`Windows.tar.gz` / Browser)**: `Error` (506 hits / top 100 shown) **244.21 sec (~4m 04s)**
   * **26.09 GB Uncompressed (`Windows.log` / Windows GUI `hike-loggrep-prod.exe`)**: `Error` (506 hits / top 100 shown) **122.42 sec (~2m 02s)** — *~2.9x faster than compressed*
   * *Note: The difference between engine-only (5,563.6 MB/s) and real file reads (~218 MB/s) is due to storage I/O and browser decoding/UI overhead.*
   * *Note: To prevent browser memory exhaustion, **displayed rows are capped at the first 100 hits** (while total hit counts are tracked accurately).*
