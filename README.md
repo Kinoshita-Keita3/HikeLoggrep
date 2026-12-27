@@ -82,6 +82,18 @@
   * A. はい、利用者自身による一時的な調査・検証目的での持ち込み実行は許可されています（第三者への再配布・商用サービス提供は禁止です）。
 * **Q. 対応していない文字コード（UTF-16 / EUC-JP 等）はどうなりますか？**
   * A. 現時点では UTF-8 と Shift_JIS のみ対応しています。その他の文字コードは文字化けする場合があります。
+* **Q. 超長行や ReDoS 系正規表現、バイナリ混入でも止まりませんか？**
+  * A. CUI 版での検証では、5 MB の単一行（13.9 ms）、`(a+)+b` 等の ReDoS 系パターン（0.7 ms）、LF/CRLF 混在・NUL バイト混入行いずれもクラッシュせず正常終了することを確認済みです。
+
+## チェックサム検証（SHA256SUMS.txt）
+```powershell
+# Windows (PowerShell)
+Get-FileHash hike-loggrep-prod.exe, hike-loggrep-linux, hike-loggrep-portable.html -Algorithm SHA256
+```
+```bash
+# Linux
+sha256sum -c SHA256SUMS.txt
+```
 
 ## 謝辞 / Built with HIKE
 * 本ツールの内部検索エンジンおよびネイティブ GUI 版は、プログラミング言語 **HIKE** を使用して実装されています。素晴らしい言語環境を提供いただいている HIKE プロジェクトに感謝いたします。
