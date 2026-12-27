@@ -84,6 +84,7 @@ mark { background: rgba(210,153,34,0.35); color: inherit; }
 
   <form id="searchForm">
     <input id="patternInput" type="text" placeholder="正規表現 (例: ERROR|WARN)" required />
+    <input id="zipFilterInput" type="text" placeholder="ZIP内パス (任意)" style="width:150px;" />
     <input id="beforeInput" type="number" min="0" max="20" value="0" title="-B (前)" />
     <input id="afterInput" type="number" min="0" max="20" value="0" title="-A (後)" />
     <button id="searchBtn" type="submit" disabled>検索</button>
@@ -302,7 +303,7 @@ async function searchDecompressedStream(instance, slot, readableStream, totalCom
   });
 }
 
-async function searchZipFile(instance, slot, file) {
+async function searchZipFile(instance, slot, file, zipFilter = '') {
   const tailSize = Math.min(file.size, 65557);
   const tail = new Uint8Array(await file.slice(file.size - tailSize, file.size).arrayBuffer());
   const tv = new DataView(tail.buffer);
@@ -333,6 +334,7 @@ async function searchZipFile(instance, slot, file) {
     pos += 46 + nameLen + extraLen + commentLen;
 
     if (entryName.endsWith('/') || compSize === 0) continue;
+    if (zipFilter && !entryName.includes(zipFilter)) continue;
 
     const lfh = new Uint8Array(await file.slice(lfhOffset, lfhOffset + 30).arrayBuffer());
     const lv = new DataView(lfh.buffer);
@@ -376,7 +378,7 @@ self.onmessage = async (e) => {
           const decompressed = file.stream().pipeThrough(new DecompressionStream('gzip'));
           await searchDecompressedStream(instance, slot, decompressed, file.size);
         } else if (lowerName.endsWith('.zip')) {
-          await searchZipFile(instance, slot, file);
+          await searchZipFile(instance, slot, file, msg.zipFilter || '');
         } else {
           await searchPlainFile(instance, slot, file);
         }
@@ -533,7 +535,8 @@ function startSearch(e) {
     }
   };
 
-  worker.postMessage({ type: 'search', file: currentFile, pattern });
+  const zipFilter = document.getElementById('zipFilterInput') ? document.getElementById('zipFilterInput').value.trim() : '';
+  worker.postMessage({ type: 'search', file: currentFile, pattern, zipFilter });
 }
 
 searchForm.addEventListener('submit', startSearch);
@@ -737,6 +740,8 @@ function applyLang() {
     fileInfo.textContent = isEn ? 'Drop a log file here, or click to select' : 'ログファイルをドロップ、またはクリックして選択';
   }
   patternInput.placeholder = isEn ? 'Regex (e.g. ERROR|WARN)' : '正規表現 (例: ERROR|WARN)';
+  const zf = document.getElementById('zipFilterInput');
+  if (zf) zf.placeholder = isEn ? 'ZIP path (opt)' : 'ZIP内パス (任意)';
   searchBtn.textContent = isEn ? 'Search' : '検索';
   abortBtn.textContent = isEn ? 'Stop' : '停止';
   if (statusText.textContent === '待機中' || statusText.textContent === 'Idle') {
