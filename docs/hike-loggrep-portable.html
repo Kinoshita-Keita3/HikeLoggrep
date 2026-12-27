@@ -855,6 +855,8 @@ applyLang();
 let zipAllEntries = [];
 let currentZipPrefix = '';
 let activeZipRegex = null;
+const zipStructureCache = new Map();
+function getArchiveKey(f) { return f ? `${f.name}:${f.size}:${f.lastModified}` : ''; }
 
 function updateZipCheckInfo() {
   const zf = document.getElementById('zipFilterInput');
@@ -1010,6 +1012,7 @@ async function scanTarGzStructure(file) {
       buf = buf.subarray(pos);
       if (done) break;
     }
+    if (currentFile) zipStructureCache.set(getArchiveKey(currentFile), [...zipAllEntries]);
     if (info) info.textContent = isEn ? `Scanned: ${zipAllEntries.length} entries` : `スキャン完了: ${zipAllEntries.length} 件`;
     renderZipLevel();
   } catch (e) {
@@ -1045,6 +1048,12 @@ async function renderZipTree(file) {
   }
   zipPanel.style.display = 'flex';
   if (tsb) tsb.hidden = !isTarGz;
+  const cached = zipStructureCache.get(getArchiveKey(file));
+  if (cached && cached.length > 0) {
+    zipAllEntries = [...cached];
+    renderZipLevel();
+    return;
+  }
   if (isTarGz) return;
   try {
     const tailSize = Math.min(file.size, 65557);
@@ -1071,6 +1080,7 @@ async function renderZipTree(file) {
       pos += 46 + nameLen + extraLen + commentLen;
       if (name) zipAllEntries.push(name);
     }
+    zipStructureCache.set(getArchiveKey(file), [...zipAllEntries]);
     renderZipLevel();
   } catch (_) {
     zipTree.style.display = 'none';
