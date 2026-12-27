@@ -58,3 +58,7 @@
 
 ## バグ報告・お問い合わせ
 * バグ報告や機能要望は GitHub Issues へお寄せください（詳細は [CONTRIBUTING.md](./CONTRIBUTING.md) をご参照ください）。
+
+## 謝辞 / Built with HIKE
+* 本ツールの内部検索エンジンおよびネイティブ GUI 版は、プログラミング言語 **HIKE** を使用して実装されています。素晴らしい言語環境を提供いただいている HIKE プロジェクトに感謝いたします。
+  * 👉 [kanryu/hike-lang](https://github.com/kanryu/hike-lang)

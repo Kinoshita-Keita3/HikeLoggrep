@@ -60,3 +60,7 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 
 ## Bug Reports & Contact
 * Please submit bug reports or feature requests via GitHub Issues (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
+
+## Acknowledgments / Built with HIKE
+* The core search engine and native GUI editions of this tool are built with the **HIKE** programming language. Special thanks to the HIKE project.
+  * 👉 [kanryu/hike-lang](https://github.com/kanryu/hike-lang)
