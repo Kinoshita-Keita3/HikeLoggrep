@@ -15,8 +15,8 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 ## Supported Encodings & Formats
 * **Supported Encodings**: **UTF-8** / **Shift_JIS** (mixed & auto-conversion supported)
 * **Supported Formats**: Plain text (`.log` / `.txt` / `.csv`, etc.), compressed logs (Browser & GUI editions)
-  * **`.gz` (including `.tar.gz`)**: Streaming decompression and search via `DecompressionStream('gzip')`.
-  * **`.zip`**: Streaming decompression and search for Stored (uncompressed) and Deflate entries, including multi-file and Data Descriptor archives. **ZIP path filter** (`.zip` only) lets you decompress and search only matching paths (password-protected and nested archives are not supported).
+  * **`.gz` (including `.tar.gz`)**: Streaming decompression and search via `DecompressionStream('gzip')` (**supports >8 GB files** via GNU tar base-256, with optional structure scan & path filter).
+  * **`.zip`**: Streaming decompression and search for Stored (uncompressed) and Deflate entries, including multi-file and Data Descriptor archives (**up to 4 GB**; ZIP64, password-protected, and nested archives are not supported). **ZIP path filter** (`.zip` only) lets you decompress and search only matching paths.
   * **Unsupported**: `.7z` / `.rar` / `.bz2` / `.xz` / `.zst`, etc. (*Note: Decompression incurs CPU cost, making it slower than uncompressed reads.*)
 
 ## System Requirements (Browser / GUI)
