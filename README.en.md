@@ -59,7 +59,7 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 | Feature | Free (Portable Core) | Paid (Pro / Audit: Planned, Not Yet Available) |
 | :--- | :--- | :--- |
 | **Search & View** | Fast grep, line boundaries, in-screen copy | Same + saved query re-run, diff comparison |
-| **Export & Save** | Plain text export of selected lines | Evidence bundle export, context-aware extraction |
+| **Export & Save** | `.log` / `.csv` / `.tsv` / `.jsonl` export (capped at top 100 displayed hits) | Evidence bundle export, context-aware extraction |
 | **Redaction** | None | PII / IP / Token masking on export |
 | **Tamper Detection** | None | Original filename / size / offset + SHA-256 signature |
 | **Sharing** | Must share raw logs | Self-contained read-only HTML / JSONL archive |
