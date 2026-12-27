@@ -30,7 +30,7 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 ## Usage
 1. **Browser Edition (`hike-loggrep-portable.html`)**: Open the page, drop (or select) a log file, enter your search keyword or regex, and click "Search" (save via right-click for offline personal evaluation).
    * **Archive Filtering (`.zip` / `.tar.gz`)**: For `.zip`, a collapsible 5-level folder tree appears immediately; click items or use the regex path input + "Check Path" to filter targets. For `.tar.gz`, the structure is automatically cached after a search for fast re-filtering.
-2. **Windows / Linux GUI Edition**: Download `hike-loggrep-prod.exe` (Windows) or `hike-loggrep-linux` (Linux; run after `chmod +x hike-loggrep-linux`) from [Releases (v1.1.0)](https://github.com/Kinoshita-Keita3/HikeLoggrep/releases/tag/v1.1.0) (or `bin/`) and launch directly.
+2. **Windows / Linux GUI Edition**: Download `hike-loggrep-prod.exe` (Windows) or `hike-loggrep-linux` (Linux; run after `chmod +x hike-loggrep-linux`) from [Releases (v1.2.0)](https://github.com/Kinoshita-Keita3/HikeLoggrep/releases/tag/v1.2.0) (or `bin/`) and launch directly.
 
 ## Regex Pattern Examples
 | Use Case | Regex Pattern |
