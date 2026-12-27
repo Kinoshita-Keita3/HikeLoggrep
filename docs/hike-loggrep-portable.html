@@ -84,7 +84,7 @@ mark { background: rgba(210,153,34,0.35); color: inherit; }
 
   <form id="searchForm">
     <input id="patternInput" type="text" placeholder="正規表現 (例: ERROR|WARN)" required />
-    <input id="zipFilterInput" type="text" placeholder="ZIP内パス (任意)" style="width:150px;" />
+    <input id="zipFilterInput" type="text" placeholder="ZIP内パス (任意)" style="width:150px;" hidden />
     <input id="beforeInput" type="number" min="0" max="20" value="0" title="-B (前)" />
     <input id="afterInput" type="number" min="0" max="20" value="0" title="-A (後)" />
     <button id="searchBtn" type="submit" disabled>検索</button>
@@ -765,8 +765,10 @@ async function renderZipTree(file) {
   zipTree.innerHTML = '';
   if (!file || !file.name.toLowerCase().endsWith('.zip')) {
     zipTree.style.display = 'none';
+    if (zf) { zf.hidden = true; zf.value = ''; }
     return;
   }
+  if (zf) zf.hidden = false;
   try {
     const tailSize = Math.min(file.size, 65557);
     const tail = new Uint8Array(await file.slice(file.size - tailSize, file.size).arrayBuffer());
