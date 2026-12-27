@@ -14,7 +14,10 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 
 ## Supported Encodings & Formats
 * **Supported Encodings**: **UTF-8** / **Shift_JIS** (mixed & auto-conversion supported)
-* **Supported Formats**: Plain text (`.log` / `.txt` / `.csv`, etc.), compressed logs (`.gz` / `.zip` in Browser & GUI editions — saves disk space and extraction steps, though slower than uncompressed due to CPU decompression cost; password-protected and nested archives are not supported)
+* **Supported Formats**: Plain text (`.log` / `.txt` / `.csv`, etc.), compressed logs (Browser & GUI editions)
+  * **`.gz` (including `.tar.gz`)**: Streaming decompression and search via `DecompressionStream('gzip')`.
+  * **`.zip`**: Streaming decompression and search for Stored (uncompressed) and Deflate entries, including multi-file archives (password-protected, Data Descriptor, and nested archives are not supported).
+  * **Unsupported**: `.7z` / `.rar` / `.bz2` / `.xz` / `.zst`, etc. (*Note: Decompression incurs CPU cost, making it slower than uncompressed reads.*)
 
 ## System Requirements (Browser / GUI)
 * **Supported Browsers** (WASM SIMD128 + Web Worker):
