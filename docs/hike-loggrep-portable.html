@@ -381,6 +381,7 @@ async function searchTarStream(instance, slot, readableStream, zipFilter, getCom
   let entryOffset = 0;
   let streamOffset = 0;
   const hitState = { totalHits: 0 };
+  const tarEntries = [];
 
   while (!aborted) {
     const { value, done } = await reader.read();
@@ -429,6 +430,7 @@ async function searchTarStream(instance, slot, readableStream, zipFilter, getCom
       let nameEnd = 0;
       while (nameEnd < 100 && hdr[nameEnd] !== 0) nameEnd++;
       currentEntry = dec.decode(hdr.subarray(0, nameEnd));
+      if (currentEntry && tarEntries.length < 5000) tarEntries.push(currentEntry);
       if ((hdr[124] & 0x80) !== 0) {
         let n = BigInt(hdr[124] & 0x7f);
         for (let j = 125; j < 136; j++) n = (n << 8n) | BigInt(hdr[j]);
@@ -438,7 +440,7 @@ async function searchTarStream(instance, slot, readableStream, zipFilter, getCom
         remaining = parseInt(sizeStr, 8) || 0;
       }
       padBytes = (512 - (remaining % 512)) % 512;
-      includeCurrent = !currentEntry.endsWith('/') && (tarRe ? tarRe.test(currentEntry) : currentEntry.includes(zipFilter));
+      includeCurrent = !currentEntry.endsWith('/') && (!zipFilter || (tarRe ? tarRe.test(currentEntry) : currentEntry.includes(zipFilter)));
       carry = new Uint8Array(0);
       entryOffset = 0;
     }
@@ -450,6 +452,9 @@ async function searchTarStream(instance, slot, readableStream, zipFilter, getCom
       totalHits: hitState.totalHits
     });
     if (done) break;
+  }
+  if (tarEntries.length > 0) {
+    self.postMessage({ type: 'tarEntries', entries: tarEntries });
   }
 }
 
@@ -487,8 +492,8 @@ self.onmessage = async (e) => {
             }
           });
           const decompressed = file.stream().pipeThrough(counter).pipeThrough(new DecompressionStream('gzip'));
-          if ((lowerName.endsWith('.tar.gz') || lowerName.endsWith('.tgz')) && msg.zipFilter) {
-            await searchTarStream(instance, slot, decompressed, msg.zipFilter, () => compRead, file.size);
+          if (lowerName.endsWith('.tar.gz') || lowerName.endsWith('.tgz')) {
+            await searchTarStream(instance, slot, decompressed, msg.zipFilter || '', () => compRead, file.size);
           } else {
             await searchDecompressedStream(instance, slot, decompressed, file.size, null, { totalHits: 0 }, () => compRead);
           }
@@ -631,6 +636,12 @@ function startSearch(e) {
         progressBar.style.width = '0%';
         const mb = (msg.loaded / (1024 * 1024)).toFixed(1);
         statusText.textContent = `解凍検索中... ${mb} MB 処理済み (${msg.totalHits.toLocaleString()} 件ヒット)`;
+      }
+    } else if (msg.type === 'tarEntries') {
+      if (currentFile && Array.isArray(msg.entries) && msg.entries.length > 0) {
+        zipAllEntries = msg.entries;
+        saveArchiveCache(currentFile, zipAllEntries);
+        renderZipLevel();
       }
     } else if (msg.type === 'done') {
       progressBar.style.width = '100%';
