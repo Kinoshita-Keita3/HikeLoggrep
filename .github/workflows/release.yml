@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create Pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: true
+          name: "HikeLoggrep Core ${{ github.ref_name }} (Pre-release)"
+          body: |
+            ## HikeLoggrep Core ${{ github.ref_name }} (Pre-release)
+
+            高速なログ検索と行境界表示に特化した、ポータブルなログ調査ツール（無償版 Core）のプレリリースです。
+
+            ### 同梱ファイル
+            - `hike-loggrep-portable.html`: ブラウザ単体動作版（右クリック保存でオフライン・閉域網対応）
+            - `hike-loggrep-prod.exe`: Windows GUI 版
+            - `hike-loggrep-linux`: Linux GUI 版
+            - `SHA256SUMS.txt`: 各ファイルの SHA-256 チェックサム
+
+            ---
+
+            ### ライセンス注記 / License Notice
+            - 本ソフトウェア（Core版）は **Source-Available（非商用限定）** ライセンスです（OSI 定義のオープンソースではありません）。
+            - **非商用利用に限り無償** でご利用いただけます。**第三者による商用利用・再配布・販売は禁止** されています（詳細はリポジトリの `LICENSE` をご確認ください）。
+            - *Non-commercial use only. Commercial use, redistribution, or resale by third parties is prohibited. In case of any discrepancy, the Japanese version of `LICENSE` shall prevail.*
+          files: |
+            bin/hike-loggrep-prod.exe
+            bin/hike-loggrep-linux
+            bin/hike-loggrep-portable.html
+            bin/SHA256SUMS.txt
