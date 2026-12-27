@@ -1,5 +1,7 @@
 # HikeLoggrep（ポータブルCore / 無償版）
 
+🌐 [English](./README.en.md)
+
 高速なログ検索と行境界表示に特化した、ポータブルなログ調査ツールです。
 
 * 🌐 **ブラウザで今すぐ試す（ポータブルHTML版）**: [https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html](https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html)
