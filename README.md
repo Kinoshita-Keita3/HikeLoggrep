@@ -32,6 +32,7 @@
 
 ## 使い方
 1. **ブラウザ版（`hike-loggrep-portable.html`）**: ページを開いてログファイルをドロップ（または選択）し、検索語・正規表現を入力して「検索」を押します（右クリック保存でオフライン環境での個人検証にも利用できます）。
+   * **アーカイブ内の絞り込み検索（`.zip` / `.tar.gz`）**: `.zip` は選択時に最大 5 階層の折りたたみ木構造ツリーを即座に表示し、クリックまたは「正規パス指定」＋「正規パスチェック」で対象ファイルを絞り込めます。`.tar.gz` も検索完了時に自動で構造をキャッシュするため、2回目以降の絞り込み再検索が容易です。
 2. **Windows / Linux GUI版**: [Releases (v1.0.0)](https://github.com/Kinoshita-Keita3/HikeLoggrep/releases/tag/v1.0.0)（または `bin/`）から `hike-loggrep-prod.exe`（Windows）または `hike-loggrep-linux`（Linux、`chmod +x hike-loggrep-linux` 後に実行）をダウンロードして起動します。
 
 ## 使える正規表現・検索パターン例
