@@ -65,9 +65,9 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 | **Sharing** | Must share raw logs | Self-contained read-only HTML / JSONL archive |
 
 ## License & Commercial Use
-* This repository (Core edition) is **Source-Available (Non-Commercial Only)**, not OSI-approved Open Source. It is free for **non-commercial use only** (see [LICENSE](./LICENSE)).
-* **Commercial use, redistribution, or resale by third parties is prohibited** (except temporary on-site/air-gapped execution by the user for personal learning, evaluation, or non-commercial verification).
-* For commercial/business use, evidence bundling, masking, tamper detection, or read-only viewer export, please use the upcoming **Paid Edition (Pro / Audit)** (currently planned).
+* This repository (Core edition) is **Source-Available (Free for Personal & Internal Business Use)**, not OSI-approved Open Source (see [LICENSE](./LICENSE)).
+* **Redistribution, resale, SaaS hosting, and external commercial/client deliverables are prohibited** (internal air-gapped execution within your own organization is permitted).
+* For external commercial services, evidence bundling, masking, tamper detection, or read-only viewer export, please use the upcoming **Paid Edition (Pro / Audit)** (currently planned).
 
 ## Bug Reports & Contact
 * Please submit bug reports or feature requests via GitHub Issues (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
@@ -75,8 +75,8 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 ## Limitations & FAQ
 * **Q. Why are displayed search results capped at the first 100 hits?**
   * A. To prevent browser memory exhaustion (tab crashes) when tens of thousands or millions of lines match in multi-GB logs. The total hit count is still tracked accurately. If you need to extract all matches, narrow down the regex or use CLI tools such as `ripgrep` / `GNU grep`.
-* **Q. Can I bring this tool to an air-gapped or on-site environment for investigation?**
-  * A. **Only for personal learning, evaluation, or non-commercial verification.** Use in commercial business operations or client/production incident investigations constitutes commercial use and requires written permission or the upcoming Paid Edition (Pro / Audit).
+* **Q. Can I use this in internal air-gapped environments or client sites?**
+  * A. You may use it for **internal business operations and incident investigation within your own organization**. However, client deliverables, paid support services, and redistribution to third parties are prohibited without written permission or the Paid Edition.
 * **Q. What happens with unsupported encodings (e.g., UTF-16 / EUC-JP)?**
   * A. Currently, only UTF-8 and Shift_JIS are supported. Other encodings may display garbled characters.
 * **Q. Does it hang on very long lines, ReDoS regexes, or binary bytes?**

@@ -3,14 +3,14 @@ HikeLoggrep Core Source-Available Non-Commercial License
 Copyright (c) 2026 Kinoshita-Keita3
 All rights reserved.
 
-1. 使用許諾（非商用利用に限る）
-本ソフトウェアおよび関連ドキュメント（以下「本ソフトウェア」）は、個人による学習、検証、調査、および非商用目的に限り、無償でダウンロード、実行、および個人の検証範囲内でのローカル改変・ビルドを行うことができます。
+1. 使用許諾（個人利用・社内業務利用に限る）
+本ソフトウェアおよび関連ドキュメント（以下「本ソフトウェア」）は、個人による学習・検証、ならびに法人・団体における自社内の業務・障害調査目的に限り、無償でダウンロード、実行、および社内利用範囲内でのローカル改変・ビルドを行うことができます。
 
 2. 禁止事項
 著作権者からの書面による事前の許諾なく、以下の行為を行うことを禁止します。
-- 本ソフトウェア（改変物を含む）を商用目的（業務での継続的利用、営利企業での運用、顧客への提供等を含む）で利用すること。
+- 本ソフトウェア（改変物を含む）を、対外的な有償案件（顧客への納品・有償保守サービスとしての提供等を含む）で利用すること。
 - 本ソフトウェア（改変物・ビルド成果物を含む）の全部または一部を、有償・無償を問わず第三者へ再配布、公開、再販売、サブライセンス、またはホスティングサービス（SaaS等）として提供すること。
-  （※ ただし、利用者自身による一時的な調査・検証目的での閉域網・作業環境への持ち込み実行は除きます。）
+  （※ ただし、利用者自身による自社内での一時的な閉域網・作業環境への持ち込み実行は除きます。）
 - 本ソフトウェアに含まれる著作権表示やライセンス表示を削除または改変すること。
 
 3. 商用利用および有償版（Pro / Audit）について
@@ -24,14 +24,14 @@ English Translation (Reference Only)
 Note: In the event of any discrepancy or conflict in interpretation between this English translation and the Japanese original above, the Japanese version shall prevail.
 ================================================================================
 
-1. Grant of License (Non-Commercial Use Only)
-This software and related documentation (the "Software") may be downloaded, executed, and locally modified/built for personal learning, evaluation, investigation, and non-commercial purposes only, free of charge.
+1. Grant of License (Personal & Internal Business Use Only)
+This software and related documentation (the "Software") may be downloaded, executed, and locally modified/built free of charge for personal learning/evaluation and internal business operations or incident investigation within your own organization.
 
 2. Restrictions
 Without prior written permission from the copyright holder, you are prohibited from:
-- Using the Software (including any modifications) for commercial purposes (including continuous business use, operation in a for-profit organization, or provision to customers).
+- Using the Software (including any modifications) for external commercial services, client deliverables, or paid support/maintenance services.
 - Redistributing, publishing, reselling, sublicensing, or providing the Software (including any modifications or build artifacts) as a hosted service (e.g., SaaS) to any third party, whether for a fee or free of charge.
-  (Exception: Temporary carrying/execution in air-gapped or on-site environments by the user for personal investigation/evaluation purposes is permitted.)
+  (Exception: Temporary carrying/execution in internal air-gapped environments by the user for internal investigation is permitted.)
 - Removing or altering any copyright or license notices contained in the Software.
 
 3. Commercial Use & Paid Editions (Pro / Audit)
