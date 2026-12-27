@@ -1105,6 +1105,7 @@ async function renderZipTree(file) {
   currentZipPrefix = '';
   activeZipRegex = null;
   if (info) info.textContent = '';
+  if (zf) zf.value = '';
   const lower = file ? file.name.toLowerCase() : '';
   const isZip = lower.endsWith('.zip');
   const isTarGz = lower.endsWith('.tar.gz') || lower.endsWith('.tgz');
