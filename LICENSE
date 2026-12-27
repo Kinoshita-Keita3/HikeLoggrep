@@ -18,3 +18,24 @@ All rights reserved.
 
 4. 免責事項
 本ソフトウェアは「現状のまま」提供され、明示または黙示を問わず、商品性、特定目的への適合性、および権利非侵害を含むいかなる保証も行いません。著作権者は、本ソフトウェアの使用または使用不能から生じるいかなる損害についても、一切の責任を負いません。
+
+================================================================================
+English Translation (Reference Only)
+Note: In the event of any discrepancy or conflict in interpretation between this English translation and the Japanese original above, the Japanese version shall prevail.
+================================================================================
+
+1. Grant of License (Non-Commercial Use Only)
+This software and related documentation (the "Software") may be downloaded, executed, and locally modified/built for personal learning, evaluation, investigation, and non-commercial purposes only, free of charge.
+
+2. Restrictions
+Without prior written permission from the copyright holder, you are prohibited from:
+- Using the Software (including any modifications) for commercial purposes (including continuous business use, operation in a for-profit organization, or provision to customers).
+- Redistributing, publishing, reselling, sublicensing, or providing the Software (including any modifications or build artifacts) as a hosted service (e.g., SaaS) to any third party, whether for a fee or free of charge.
+  (Exception: Temporary carrying/execution in air-gapped or on-site environments by the user for personal investigation/evaluation purposes is permitted.)
+- Removing or altering any copyright or license notices contained in the Software.
+
+3. Commercial Use & Paid Editions (Pro / Audit)
+If you require commercial use or features such as evidence bundle export, PII/IP masking, tamper detection (SHA-256 signature), or read-only viewer export, please obtain a license for the upcoming Paid Edition (Pro / Audit).
+
+4. Disclaimer of Warranty
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OR INABILITY TO USE THE SOFTWARE.
