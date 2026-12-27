@@ -1,0 +1,87 @@
+# HikeLoggrep (Portable Core / Free Edition)
+
+🌐 [日本語 (Japanese)](./README.md)
+
+> **Note**: This document is an English translation of the Japanese original. In the event of any discrepancy or conflict in interpretation, the Japanese version ([README.md](./README.md) / [LICENSE](./LICENSE)) shall prevail.
+
+A portable, high-speed log investigation tool specialized in fast grep search and line-boundary display.
+
+![HikeLoggrep 26.09 GB Real Log Search](./docs/screenshot.png)
+
+* 🌐 **Try it now in your browser (Portable HTML)**: [https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html](https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html)
+  * *Tip: Right-click the link and choose "Save link as..." (or press `Ctrl+S` on the opened page) to run it standalone in offline or air-gapped environments.*
+* 📖 **Introduction Page**: [https://kinoshita-keita3.github.io/HikeLoggrep/en/](https://kinoshita-keita3.github.io/HikeLoggrep/en/)
+
+## Supported Encodings & Formats
+* **Supported Encodings**: **UTF-8** / **Shift_JIS** (mixed & auto-conversion supported)
+* **Supported Formats**: Plain text (`.log` / `.txt` / `.csv`, etc.)
+
+## System Requirements (Browser / GUI)
+* **Supported Browsers** (WASM SIMD128 + Web Worker):
+  * **Chrome / Edge**: 91 or later
+  * **Firefox**: 89 or later
+  * **Safari**: 16.4 or later
+* **Environment**: Serverless / Offline capable
+* **Recommended Memory**: 256 MB+ free RAM (WASM memory stays fixed at ~12 MB even for tens of GBs of logs)
+
+## Usage
+1. **Browser Edition (`hike-loggrep-portable.html`)**: Open the page, drop (or select) a log file, enter your search keyword or regex, and click "Search" (save locally via right-click for offline/air-gapped use).
+2. **Windows / Linux GUI Edition**: Download `hike-loggrep-prod.exe` (Windows) or `hike-loggrep-linux` (Linux) from `bin/` and run directly.
+
+## Regex Pattern Examples
+| Use Case | Regex Pattern |
+| :--- | :--- |
+| Errors & Warnings | `ERROR\|WARN\|FATAL\|Failed` |
+| Case-insensitive anomalies | `error\|warn\|fail\|exception` |
+| IPv4 Addresses | `\b\d{1,3}(\.\d{1,3}){3}\b` |
+| Timestamps (YYYY-MM-DD HH:MM:SS) | `\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}` |
+| 5+ digit numbers (IDs, ports, timestamps, etc.) | `\d{5,}` |
+
+## Benchmark Results
+* **100 GB Log Search (Engine Only)**: **18.41 sec** / **5,563.6 MB/s** / **1% hit rate, 17.92M hits** / **Fixed 12.2 MB RAM (0 B growth)**
+  * *Measured by feeding 4 MB chunks continuously in memory (actual file reads are bounded by disk I/O speed).*
+* **Real File Read ([logpai/loghub](https://github.com/logpai/loghub) datasets)**:
+  * **1.82 GB Uncompressed (`HDFS_v3 normal_trace.csv` / Browser)**: `\d{5,}` (101,536 hits) **9.82 sec** / `error|warn|fail|rpc` (1 hit) **17.34 sec**
+  * **1.56 GB Compressed (`Windows.tar.gz` / Browser)**: `Error` (506 hits / top 100 shown) **352.57 sec (~5m 52s)**
+  * **26.09 GB Uncompressed (`Windows.log` / Windows GUI `hike-loggrep-prod.exe`)**: `Error` (506 hits / top 100 shown) **122.42 sec (~2m 02s)** — *~2.9x faster than compressed*
+  * *Note: The difference between engine-only (5,563.6 MB/s) and real file reads (~218 MB/s) is due to storage I/O and browser decoding/UI overhead.*
+  * *Note: To prevent browser memory exhaustion, **displayed rows are capped at the first 100 hits** (while total hit counts are tracked accurately).*
+
+### Comparison with Other Tools (26 GB+ Log Investigation)
+| Tool | Zero-Install (Single HTML/EXE) | GUI Preview | Shift_JIS Auto-Convert | 26 GB+ Stability & Memory |
+| :--- | :---: | :---: | :---: | :--- |
+| **Windows `findstr`** | ○ (Built-in) | × (CLI only) | △ | × (Very slow / prone to hang) |
+| **GNU `grep` / `ripgrep`** | × (Install req.) | × (CLI only) | × | ◎ (Fastest CLI / Disk I/O bound) |
+| **HikeLoggrep (Core)** | **◎** | **◎** | **◎** | **◎ (Fixed 12.2 MB WASM / ~2 min)** |
+
+## Free vs. Paid (Pro / Audit) Comparison
+
+| Feature | Free (Portable Core) | Paid (Pro / Audit: Save & Evidence Pack) |
+| :--- | :--- | :--- |
+| **Search & View** | Fast grep, line boundaries, in-screen copy | Same + saved query re-run, diff comparison |
+| **Export & Save** | Plain text export of selected lines | Evidence bundle export, context-aware extraction |
+| **Redaction** | None | PII / IP / Token masking on export |
+| **Tamper Detection** | None | Original filename / size / offset + SHA-256 signature |
+| **Sharing** | Must share raw logs | Self-contained read-only HTML / JSONL archive |
+
+## License & Commercial Use
+* This repository (Core edition) is **Source-Available (Non-Commercial Only)**, not OSI-approved Open Source. It is free for **non-commercial use only** (see [LICENSE](./LICENSE)).
+* **Commercial use, redistribution, or resale by third parties is prohibited** (except temporary on-site/air-gapped execution by the user for investigation purposes).
+* For commercial/business use, evidence bundling, masking, tamper detection, or read-only viewer export, please use the upcoming **Paid Edition (Pro / Audit)** (currently planned).
+
+## Bug Reports & Contact
+* Please submit bug reports or feature requests via GitHub Issues (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
+
+## Limitations & FAQ
+* **Q. Why are displayed search results capped at the first 100 hits?**
+  * A. To prevent browser memory exhaustion (tab crashes) when tens of thousands or millions of lines match in multi-GB logs. The total hit count is still tracked accurately.
+* **Q. Can I bring this tool to an air-gapped or on-site environment for investigation?**
+  * A. Yes. Temporary on-site/air-gapped execution by the user for personal investigation/evaluation is permitted (redistribution or commercial service hosting is prohibited).
+* **Q. What happens with unsupported encodings (e.g., UTF-16 / EUC-JP)?**
+  * A. Currently, only UTF-8 and Shift_JIS are supported. Other encodings may display garbled characters.
+
+## Acknowledgments / Built with HIKE
+* The core search engine and native GUI editions of this tool are built with the **HIKE** programming language. Special thanks to the HIKE project.
+  * 👉 [kanryu/hike-lang](https://github.com/kanryu/hike-lang)
+* Large-scale log benchmarks and verification were conducted using the **Loghub** dataset collection. Special thanks to the Loghub contributors.
+  * 👉 [logpai/loghub](https://github.com/logpai/loghub)

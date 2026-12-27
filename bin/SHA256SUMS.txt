@@ -1,0 +1,3 @@
+﻿672c46f4547e05d21ddaf142098f56a625c2035bde5aa283ed7357a79612c693  hike-loggrep-prod.exe
+0b9931b6609ec0c5314d0061ec274cdedc6a8bf58e3a8ab950ec0b04a19d89b8  hike-loggrep-linux
+cbf3e17ccd3b89bfdf2ef748335cedb6a2d92072b17d40f311bf97a1df665fbb  hike-loggrep-portable.html
