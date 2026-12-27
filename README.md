@@ -4,6 +4,8 @@
 
 高速なログ検索と行境界表示に特化した、ポータブルなログ調査ツールです。
 
+![HikeLoggrep 26.09 GB 実ログ検索画面](./docs/screenshot.png)
+
 * 🌐 **ブラウザで今すぐ試す（ポータブルHTML版）**: [https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html](https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html)
   * ※ リンクを右クリックして「名前を付けてリンク先を保存」（または開いた画面で `Ctrl+S`）で保存すれば、そのままオフライン環境や閉域網でも単体で動作します。
 * 📖 **紹介ページ**: [https://kinoshita-keita3.github.io/HikeLoggrep/](https://kinoshita-keita3.github.io/HikeLoggrep/)
@@ -42,6 +44,13 @@
   * **26.09 GB 非圧縮（`Windows.log` / Windows GUI 版 `hike-loggrep-prod.exe`）**：`Error`（506 件ヒット / 先頭 100 件表示）**122.42 秒（約 2 分 02 秒）** — ※圧縮版と比べ **約 2.9 倍高速**
   * ※ エンジン単体（5,563.6 MB/s）と実ファイル読み込み（約 218 MB/s）の差は、ストレージ I/O およびブラウザのデコード・UI 描画負荷によるものです。
   * ※ ブラウザのメモリ枯渇を防ぐため、**画面表示は先頭 100 件までに制限**しています（総ヒット件数は全件カウント表示）。
+
+### 他ツールとの比較（26 GB 級ログ調査における立ち位置）
+| ツール | インストール不要（単一HTML/EXE） | GUI プレビュー | Shift_JIS 自動変換 | 26 GB 級の安定性・メモリ |
+| :--- | :---: | :---: | :---: | :--- |
+| **Windows `findstr`** | ○（OS標準） | ×（CUIのみ） | △ | ×（極端に低速・停止しやすい） |
+| **GNU `grep` / `ripgrep`** | ×（要導入） | ×（CUIのみ） | × | ◎（CUI最速・ディスクI/O上限） |
+| **HikeLoggrep (Core)** | **◎** | **◎** | **◎** | **◎（WASM 12.2 MB 固定・2分台で完走）** |
 
 ## 無料版と有償版（Pro / Audit）の機能差
 

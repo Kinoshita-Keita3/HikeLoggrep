@@ -6,6 +6,8 @@
 
 A portable, high-speed log investigation tool specialized in fast grep search and line-boundary display.
 
+![HikeLoggrep 26.09 GB Real Log Search](./docs/screenshot.png)
+
 * 🌐 **Try it now in your browser (Portable HTML)**: [https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html](https://kinoshita-keita3.github.io/HikeLoggrep/hike-loggrep-portable.html)
   * *Tip: Right-click the link and choose "Save link as..." (or press `Ctrl+S` on the opened page) to run it standalone in offline or air-gapped environments.*
 * 📖 **Introduction Page**: [https://kinoshita-keita3.github.io/HikeLoggrep/en/](https://kinoshita-keita3.github.io/HikeLoggrep/en/)
@@ -44,6 +46,13 @@ A portable, high-speed log investigation tool specialized in fast grep search an
   * **26.09 GB Uncompressed (`Windows.log` / Windows GUI `hike-loggrep-prod.exe`)**: `Error` (506 hits / top 100 shown) **122.42 sec (~2m 02s)** — *~2.9x faster than compressed*
   * *Note: The difference between engine-only (5,563.6 MB/s) and real file reads (~218 MB/s) is due to storage I/O and browser decoding/UI overhead.*
   * *Note: To prevent browser memory exhaustion, **displayed rows are capped at the first 100 hits** (while total hit counts are tracked accurately).*
+
+### Comparison with Other Tools (26 GB+ Log Investigation)
+| Tool | Zero-Install (Single HTML/EXE) | GUI Preview | Shift_JIS Auto-Convert | 26 GB+ Stability & Memory |
+| :--- | :---: | :---: | :---: | :--- |
+| **Windows `findstr`** | ○ (Built-in) | × (CLI only) | △ | × (Very slow / prone to hang) |
+| **GNU `grep` / `ripgrep`** | × (Install req.) | × (CLI only) | × | ◎ (Fastest CLI / Disk I/O bound) |
+| **HikeLoggrep (Core)** | **◎** | **◎** | **◎** | **◎ (Fixed 12.2 MB WASM / ~2 min)** |
 
 ## Free vs. Paid (Pro / Audit) Comparison
 
