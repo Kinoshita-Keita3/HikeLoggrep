@@ -63,6 +63,14 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 ## Bug Reports & Contact
 * Please submit bug reports or feature requests via GitHub Issues (see [CONTRIBUTING.md](./CONTRIBUTING.md)).
 
+## Limitations & FAQ
+* **Q. Why are displayed search results capped at the first 100 hits?**
+  * A. To prevent browser memory exhaustion (tab crashes) when tens of thousands or millions of lines match in multi-GB logs. The total hit count is still tracked accurately.
+* **Q. Can I bring this tool to an air-gapped or on-site environment for investigation?**
+  * A. Yes. Temporary on-site/air-gapped execution by the user for personal investigation/evaluation is permitted (redistribution or commercial service hosting is prohibited).
+* **Q. What happens with unsupported encodings (e.g., UTF-16 / EUC-JP)?**
+  * A. Currently, only UTF-8 and Shift_JIS are supported. Other encodings may display garbled characters.
+
 ## Acknowledgments / Built with HIKE
 * The core search engine and native GUI editions of this tool are built with the **HIKE** programming language. Special thanks to the HIKE project.
   * 👉 [kanryu/hike-lang](https://github.com/kanryu/hike-lang)
