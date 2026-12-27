@@ -239,7 +239,7 @@ async function searchPlainFile(instance, slot, file) {
   }
 
   if (batch.length > 0) {
-    self.postMessage({ type: 'hits', hits: batch, totalHits: hitState.totalHits });
+    self.postMessage({ type: 'hits', hits: batch, totalHits });
   }
 }
 
@@ -299,7 +299,7 @@ async function searchDecompressedStream(instance, slot, readableStream, totalCom
     type: 'progress',
     loaded: totalCompressedSize,
     total: totalCompressedSize,
-    totalHits
+    totalHits: hitState.totalHits
   });
 }
 
