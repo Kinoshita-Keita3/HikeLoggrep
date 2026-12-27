@@ -510,6 +510,7 @@ function startSearch(e) {
         progressBar.style.width = `${pct.toFixed(1)}%`;
         statusText.textContent = `検索中... ${pct.toFixed(1)}% (${msg.totalHits.toLocaleString()} 件ヒット)`;
       } else {
+        progressBar.style.width = '0%';
         const mb = (msg.loaded / (1024 * 1024)).toFixed(1);
         statusText.textContent = `解凍検索中... ${mb} MB 処理済み (${msg.totalHits.toLocaleString()} 件ヒット)`;
       }
