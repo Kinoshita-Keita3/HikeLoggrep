@@ -56,7 +56,7 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 
 ## Free vs. Paid (Pro / Audit) Comparison
 
-| Feature | Free (Portable Core) | Paid (Pro / Audit: Save & Evidence Pack) |
+| Feature | Free (Portable Core) | Paid (Pro / Audit: Planned, Not Yet Available) |
 | :--- | :--- | :--- |
 | **Search & View** | Fast grep, line boundaries, in-screen copy | Same + saved query re-run, diff comparison |
 | **Export & Save** | Plain text export of selected lines | Evidence bundle export, context-aware extraction |
@@ -86,6 +86,7 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 ```powershell
 # Windows (PowerShell)
 Get-FileHash hike-loggrep-prod.exe, hike-loggrep-linux, hike-loggrep-portable.html -Algorithm SHA256
+Get-Content SHA256SUMS.txt  # Verify that the hashes match
 ```
 ```bash
 # Linux

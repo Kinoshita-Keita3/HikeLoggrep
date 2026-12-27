@@ -52,15 +52,15 @@
 ### 他ツールとの比較（導入形態・GUI・文字コードの立ち位置）
 `GNU grep` や `ripgrep (rg)` もストリーミング処理により省メモリ・高速に動作します。HikeLoggrep Core の強みは **「単一 HTML / 単体 EXE での持ち込みやすさ」「GUI プレビュー」「Shift_JIS 自動変換」** にあります。
 
-| ツール | 導入形態（単一HTML/EXE） | GUI プレビュー | Shift_JIS 自動変換 | 26 GB 級の動作特性 |
+| ツール | 導入形態（単一HTML/EXE） | GUI プレビュー | Shift_JIS 自動変換 | 主な用途・立ち位置（CLI代替ではなくGUI/可搬性枠） |
 | :--- | :---: | :---: | :---: | :--- |
-| **Windows `findstr`** | ○（OS標準） | ×（CUIのみ） | △ | 低速・巨大ファイルで停止しやすい |
-| **GNU `grep` / `ripgrep`** | ×（要導入） | ×（CUIのみ） | ×（要事前変換） | **◎（CUI 最速クラス・省メモリ）** |
-| **HikeLoggrep (Core)** | **◎** | **◎（先頭100件）** | **◎** | **○（GUI 約 218 MB/s・WASM 12.2 MB 固定）** |
+| **Windows `findstr`** | ○（OS標準） | ×（CUIのみ） | △ | 標準簡易検索（巨大ファイルは低速・停止しやすい） |
+| **GNU `grep` / `ripgrep`** | ×（要導入） | ×（CUIのみ） | ×（要事前変換） | **◎ 大量処理・自動化（CUI最速クラス・省メモリ）** |
+| **HikeLoggrep (Core)** | **◎** | **◎（先頭100件）** | **◎** | **○ 持ち込み一次確認（GUI 約 218 MB/s・WASM 12.2 MB 固定）** |
 
 ## 無料版と有償版（Pro / Audit）の機能差
 
-| 項目 | 無料版（ポータブルCore） | 有償版（Pro / Audit：保存・証跡パック） |
+| 項目 | 無料版（ポータブルCore） | 有償版（Pro / Audit：現在作成予定・未提供） |
 | :--- | :--- | :--- |
 | **検索・表示** | 高速grep・行境界表示・画面内コピー | 同左 ＋ 保存済み条件の再実行・差分比較 |
 | **出力・保存** | 選択行のプレーンテキスト保存（任意） | 証跡バンドル保存・前後コンテキスト付き抽出 |
@@ -90,6 +90,7 @@
 ```powershell
 # Windows (PowerShell)
 Get-FileHash hike-loggrep-prod.exe, hike-loggrep-linux, hike-loggrep-portable.html -Algorithm SHA256
+Get-Content SHA256SUMS.txt  # 出力されたハッシュ値と一致することを確認
 ```
 ```bash
 # Linux
