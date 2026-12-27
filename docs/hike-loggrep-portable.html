@@ -86,6 +86,10 @@ mark { background: rgba(210,153,34,0.35); color: inherit; }
     <input id="patternInput" type="text" placeholder="正規表現 (例: ERROR|WARN)" required />
     <input id="beforeInput" type="number" min="0" max="20" value="0" title="-B (前)" />
     <input id="afterInput" type="number" min="0" max="20" value="0" title="-A (後)" />
+    <select id="modeSelect" style="font-size:12px;">
+      <option value="preview">簡易チェック (100件)</option>
+      <option value="stream">全件保存 (ストリーミング)</option>
+    </select>
     <button id="searchBtn" type="submit" disabled>検索</button>
     <button id="abortBtn" type="button" hidden>停止</button>
   </form>
@@ -582,11 +586,34 @@ dropZone.addEventListener('drop', (e) => {
   if (e.dataTransfer.files.length > 0) setFile(e.dataTransfer.files[0]);
 });
 
-function startSearch(e) {
+async function startSearch(e) {
   e.preventDefault();
   if (!currentFile) return;
   const pattern = patternInput.value;
   if (!pattern) return;
+
+  const modeEl = document.getElementById('modeSelect');
+  const isStreamSave = modeEl && modeEl.value === 'stream';
+  let writable = null;
+  let blobChunks = null;
+  let blobBytes = 0;
+  const MAX_BLOB_BYTES = 200 * 1024 * 1024;
+
+  if (isStreamSave) {
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: `${currentFile.name}.hits.log`,
+          types: [{ description: 'Log / Text', accept: { 'text/plain': ['.log', '.txt'] } }]
+        });
+        writable = await handle.createWritable();
+      } catch (err) {
+        return;
+      }
+    } else {
+      blobChunks = [];
+    }
+  }
 
   if (worker) worker.terminate();
   const workerSrcEl = document.getElementById('worker-src');
@@ -615,10 +642,24 @@ function startSearch(e) {
   exportJsonlBtn.disabled = true;
   statusText.textContent = '検索中...';
 
-  worker.onmessage = (ev) => {
+  worker.onmessage = async (ev) => {
     const msg = ev.data;
     if (msg.type === 'hits') {
       totalHitsCount += msg.hits.length;
+      if (isStreamSave) {
+        const linesText = msg.hits.map((h) => `${h.entry ? h.entry + ':' : ''}@${h.lineStart} ${h.text !== undefined ? h.text : ''}\n`).join('');
+        if (writable) {
+          await writable.write(linesText);
+        } else if (blobChunks) {
+          const enc = new TextEncoder().encode(linesText);
+          if (blobBytes + enc.byteLength <= MAX_BLOB_BYTES) {
+            blobChunks.push(enc);
+            blobBytes += enc.byteLength;
+          } else if (worker) {
+            worker.postMessage({ type: 'abort' });
+          }
+        }
+      }
       if (hits.length < MAX_DISPLAY_HITS) {
         for (const h of msg.hits) {
           if (hits.length >= MAX_DISPLAY_HITS) break;
@@ -644,6 +685,15 @@ function startSearch(e) {
         renderZipLevel();
       }
     } else if (msg.type === 'done') {
+      if (writable) { await writable.close(); writable = null; }
+      if (blobChunks && blobChunks.length > 0) {
+        const b = new Blob(blobChunks, { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = `${currentFile.name}.hits.log`;
+        a.click();
+        blobChunks = null;
+      }
       progressBar.style.width = '100%';
       searchBtn.disabled = false;
       abortBtn.hidden = true;
