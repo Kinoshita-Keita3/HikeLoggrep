@@ -66,7 +66,7 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 
 ## License & Commercial Use
 * This repository (Core edition) is **Source-Available (Non-Commercial Only)**, not OSI-approved Open Source. It is free for **non-commercial use only** (see [LICENSE](./LICENSE)).
-* **Commercial use, redistribution, or resale by third parties is prohibited** (except temporary on-site/air-gapped execution by the user for investigation purposes).
+* **Commercial use, redistribution, or resale by third parties is prohibited** (except temporary on-site/air-gapped execution by the user for personal learning, evaluation, or non-commercial verification).
 * For commercial/business use, evidence bundling, masking, tamper detection, or read-only viewer export, please use the upcoming **Paid Edition (Pro / Audit)** (currently planned).
 
 ## Bug Reports & Contact
@@ -74,7 +74,7 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 
 ## Limitations & FAQ
 * **Q. Why are displayed search results capped at the first 100 hits?**
-  * A. To prevent browser memory exhaustion (tab crashes) when tens of thousands or millions of lines match in multi-GB logs. The total hit count is still tracked accurately.
+  * A. To prevent browser memory exhaustion (tab crashes) when tens of thousands or millions of lines match in multi-GB logs. The total hit count is still tracked accurately. If you need to extract all matches, narrow down the regex or use CLI tools such as `ripgrep` / `GNU grep`.
 * **Q. Can I bring this tool to an air-gapped or on-site environment for investigation?**
   * A. **Only for personal learning, evaluation, or non-commercial verification.** Use in commercial business operations or client/production incident investigations constitutes commercial use and requires written permission or the upcoming Paid Edition (Pro / Audit).
 * **Q. What happens with unsupported encodings (e.g., UTF-16 / EUC-JP)?**
