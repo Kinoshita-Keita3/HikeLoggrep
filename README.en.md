@@ -22,7 +22,7 @@ A portable, high-speed log investigation tool specialized in fast grep search an
   * **Firefox**: 89 or later
   * **Safari**: 16.4 or later
 * **Environment**: Serverless / Offline capable
-* **Recommended Memory**: 256 MB+ free RAM (WASM memory stays fixed at ~12 MB even for tens of GBs of logs)
+* **Recommended Memory**: 256 MB+ free RAM (While WASM heap is fixed at ~12.2 MB, 256 MB+ total free RAM is recommended for browser UI, DOM, and file read buffers)
 
 ## Usage
 1. **Browser Edition (`hike-loggrep-portable.html`)**: Open the page, drop (or select) a log file, enter your search keyword or regex, and click "Search" (save locally via right-click for offline/air-gapped use).
@@ -76,9 +76,21 @@ A portable, high-speed log investigation tool specialized in fast grep search an
 * **Q. Why are displayed search results capped at the first 100 hits?**
   * A. To prevent browser memory exhaustion (tab crashes) when tens of thousands or millions of lines match in multi-GB logs. The total hit count is still tracked accurately.
 * **Q. Can I bring this tool to an air-gapped or on-site environment for investigation?**
-  * A. Yes. Temporary on-site/air-gapped execution by the user for personal investigation/evaluation is permitted (redistribution or commercial service hosting is prohibited).
+  * A. **Only for personal learning, evaluation, or non-commercial verification.** Use in commercial business operations or client/production incident investigations constitutes commercial use and requires written permission or the upcoming Paid Edition (Pro / Audit).
 * **Q. What happens with unsupported encodings (e.g., UTF-16 / EUC-JP)?**
   * A. Currently, only UTF-8 and Shift_JIS are supported. Other encodings may display garbled characters.
+* **Q. Does it hang on very long lines, ReDoS regexes, or binary bytes?**
+  * A. In CLI tests, a 5 MB single line (13.9 ms), `(a+)+b` ReDoS pattern (0.7 ms), mixed LF/CRLF, and NUL-byte lines all completed safely without crashing.
+
+## Checksum Verification (SHA256SUMS.txt)
+```powershell
+# Windows (PowerShell)
+Get-FileHash hike-loggrep-prod.exe, hike-loggrep-linux, hike-loggrep-portable.html -Algorithm SHA256
+```
+```bash
+# Linux
+sha256sum -c SHA256SUMS.txt
+```
 
 ## Acknowledgments / Built with HIKE
 * The core search engine and native GUI editions of this tool are built with the **HIKE** programming language. Special thanks to the HIKE project.
