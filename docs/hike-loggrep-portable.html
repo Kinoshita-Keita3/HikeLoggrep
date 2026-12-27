@@ -238,16 +238,15 @@ async function searchPlainFile(instance, slot, file) {
   }
 
   if (batch.length > 0) {
-    self.postMessage({ type: 'hits', hits: batch, totalHits });
+    self.postMessage({ type: 'hits', hits: batch, totalHits: hitState.totalHits });
   }
 }
 
-async function searchDecompressedStream(instance, slot, readableStream, totalCompressedSize, entryName = null) {
+async function searchDecompressedStream(instance, slot, readableStream, totalCompressedSize, entryName = null, hitState = { totalHits: 0 }) {
   const reader = readableStream.getReader();
   let carry = new Uint8Array(0);
   let streamOffset = 0;
   let batch = [];
-  let totalHits = 0;
   const decoder = new TextDecoder('utf-8', { fatal: false });
 
   while (!aborted) {
@@ -271,9 +270,9 @@ async function searchDecompressedStream(instance, slot, readableStream, totalCom
         h.matchRelEnd = h.matchEnd - h.lineStart;
         if (entryName) h.entryName = entryName;
         batch.push(h);
-        totalHits++;
+        hitState.totalHits++;
         if (batch.length >= BATCH_SIZE) {
-          self.postMessage({ type: 'hits', hits: batch, totalHits });
+          self.postMessage({ type: 'hits', hits: batch, totalHits: hitState.totalHits });
           batch = [];
         }
       }
@@ -283,7 +282,7 @@ async function searchDecompressedStream(instance, slot, readableStream, totalCom
         type: 'progress',
         loaded: streamOffset,
         total: 0,
-        totalHits
+        totalHits: hitState.totalHits
       });
     } else {
       carry = combined;
@@ -293,7 +292,7 @@ async function searchDecompressedStream(instance, slot, readableStream, totalCom
   }
 
   if (batch.length > 0) {
-    self.postMessage({ type: 'hits', hits: batch, totalHits });
+    self.postMessage({ type: 'hits', hits: batch, totalHits: hitState.totalHits });
   }
   self.postMessage({
     type: 'progress',
@@ -321,6 +320,7 @@ async function searchZipFile(instance, slot, file) {
   const decoder = new TextDecoder('utf-8', { fatal: false });
 
   let pos = 0;
+  const hitState = { totalHits: 0 };
   for (let i = 0; i < totalEntries && pos + 46 <= cdBuf.length && !aborted; i++) {
     if (cdView.getUint32(pos, true) !== 0x02014b50) break;
     const method = cdView.getUint16(pos + 10, true);
@@ -340,9 +340,9 @@ async function searchZipFile(instance, slot, file) {
     const entryStream = file.slice(dataStart, dataStart + compSize).stream();
 
     if (method === 0) {
-      await searchDecompressedStream(instance, slot, entryStream, file.size, entryName);
+      await searchDecompressedStream(instance, slot, entryStream, file.size, entryName, hitState);
     } else if (method === 8) {
-      await searchDecompressedStream(instance, slot, entryStream.pipeThrough(new DecompressionStream('deflate-raw')), file.size, entryName);
+      await searchDecompressedStream(instance, slot, entryStream.pipeThrough(new DecompressionStream('deflate-raw')), file.size, entryName, hitState);
     }
   }
 }
