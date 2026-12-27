@@ -450,6 +450,7 @@ function setFile(file) {
   currentFile = file;
   fileInfo.innerHTML = `<strong>${escapeHtml(file.name)}</strong> (${formatBytes(file.size)})`;
   searchBtn.disabled = false;
+  renderZipTree(file);
   statusText.textContent = '検索パターンを入力して「検索」を押してください';
 }
 
