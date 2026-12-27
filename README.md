@@ -28,8 +28,8 @@
 * **推奨メモリ**: 空きメモリ 256 MB 以上（WASM 側ヒープは約 12.2 MB 固定ですが、ブラウザ本体・DOM/UI・ファイル読み込みバッファ等を含めて 256 MB 以上を推奨しています）
 
 ## 使い方
-1. **ブラウザ版（`hike-loggrep-portable.html`）**: ページを開いてログファイルをドロップ（または選択）し、検索語・正規表現を入力して「検索」を押します（右クリック保存でオフライン・閉域網でも動作）。
-2. **Windows / Linux GUI版**: `bin/` 内の `hike-loggrep-prod.exe`（Windows）または `hike-loggrep-linux`（Linux）をダウンロードしてそのまま実行できます。
+1. **ブラウザ版（`hike-loggrep-portable.html`）**: ページを開いてログファイルをドロップ（または選択）し、検索語・正規表現を入力して「検索」を押します（右クリック保存でオフライン環境での個人検証にも利用できます）。
+2. **Windows / Linux GUI版**: [Releases (v1.0.0)](https://github.com/Kinoshita-Keita3/HikeLoggrep/releases/tag/v1.0.0)（または `bin/`）から `hike-loggrep-prod.exe`（Windows）または `hike-loggrep-linux`（Linux、`chmod +x hike-loggrep-linux` 後に実行）をダウンロードして起動します。
 
 ## 使える正規表現・検索パターン例
 | 用途 | 正規表現パターン |
