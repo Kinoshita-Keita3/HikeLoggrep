@@ -759,11 +759,75 @@ function applyLang() {
 langBtn.addEventListener('click', () => { isEn = !isEn; applyLang(); });
 applyLang();
 
+let zipAllEntries = [];
+let currentZipPrefix = '';
+
+function renderZipLevel() {
+  const zipTree = document.getElementById('zipTree');
+  const zf = document.getElementById('zipFilterInput');
+  if (!zipTree) return;
+  zipTree.innerHTML = '';
+  if (zipAllEntries.length === 0) {
+    zipTree.style.display = 'none';
+    return;
+  }
+  zipTree.style.display = 'flex';
+  const depth = currentZipPrefix.split('/').filter(Boolean).length;
+
+  if (currentZipPrefix) {
+    const upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.textContent = '⬅ ..';
+    upBtn.style.cssText = 'padding:2px 6px;font-size:11px;cursor:pointer;';
+    upBtn.onclick = () => {
+      const parts = currentZipPrefix.split('/').filter(Boolean);
+      parts.pop();
+      currentZipPrefix = parts.length ? parts.join('/') + '/' : '';
+      if (zf) zf.value = currentZipPrefix;
+      renderZipLevel();
+    };
+    zipTree.appendChild(upBtn);
+  }
+
+  const items = new Map();
+  for (const name of zipAllEntries) {
+    if (currentZipPrefix && !name.startsWith(currentZipPrefix)) continue;
+    const rest = name.slice(currentZipPrefix.length);
+    if (!rest) continue;
+    const idx = rest.indexOf('/');
+    if (idx >= 0) {
+      const dir = rest.slice(0, idx + 1);
+      items.set(dir, true);
+    } else {
+      items.set(rest, false);
+    }
+    if (items.size >= 40) break;
+  }
+
+  for (const [label, isDir] of items) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = isDir ? `📁 ${label}` : `📄 ${label}`;
+    btn.style.cssText = 'padding:2px 6px;font-size:11px;cursor:pointer;';
+    btn.onclick = () => {
+      const full = currentZipPrefix + label;
+      if (zf) zf.value = (zf.value === full && !isDir) ? '' : full;
+      if (isDir && depth < 4) {
+        currentZipPrefix = full;
+        renderZipLevel();
+      }
+    };
+    zipTree.appendChild(btn);
+  }
+}
+
 async function renderZipTree(file) {
   const zipTree = document.getElementById('zipTree');
   const zf = document.getElementById('zipFilterInput');
   if (!zipTree) return;
   zipTree.innerHTML = '';
+  zipAllEntries = [];
+  currentZipPrefix = '';
   if (!file || !file.name.toLowerCase().endsWith('.zip')) {
     zipTree.style.display = 'none';
     if (zf) { zf.hidden = true; zf.value = ''; }
@@ -785,7 +849,6 @@ async function renderZipTree(file) {
     const cdBuf = new Uint8Array(await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer());
     const cdView = new DataView(cdBuf.buffer);
     const decoder = new TextDecoder('utf-8', { fatal: false });
-    const paths = new Set();
     let pos = 0;
     for (let i = 0; i < totalEntries && pos + 46 <= cdBuf.length; i++) {
       if (cdView.getUint32(pos, true) !== 0x02014b50) break;
@@ -794,21 +857,9 @@ async function renderZipTree(file) {
       const commentLen = cdView.getUint16(pos + 32, true);
       const name = decoder.decode(cdBuf.subarray(pos + 46, pos + 46 + nameLen));
       pos += 46 + nameLen + extraLen + commentLen;
-      const parts = name.split('/').filter(Boolean);
-      if (parts.length >= 1) paths.add(parts[0] + (name.includes('/') ? '/' : ''));
-      if (parts.length >= 2) paths.add(parts[0] + '/' + parts[1] + (parts.length > 2 || name.endsWith('/') ? '/' : ''));
-      if (paths.size >= 30) break;
+      if (name) zipAllEntries.push(name);
     }
-    if (paths.size === 0) return;
-    zipTree.style.display = 'flex';
-    for (const p of paths) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = p;
-      btn.style.cssText = 'padding:2px 6px;font-size:11px;cursor:pointer;';
-      btn.onclick = () => { if (zf) zf.value = (zf.value === p ? '' : p); };
-      zipTree.appendChild(btn);
-    }
+    renderZipLevel();
   } catch (_) {
     zipTree.style.display = 'none';
   }
